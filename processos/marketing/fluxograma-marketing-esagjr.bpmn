@@ -4,24 +4,25 @@
 <bpmn:participant id="pool_mkt" name="Área de Marketing Esag Jr." processRef="Proc_Mkt"/>
 <bpmn:participant id="pool_com" name="Comercial Esag Jr."/>
 <bpmn:messageFlow id="m1" name="Alinhamento da semana" sourceRef="pool_com" targetRef="t_bdm"/>
-<bpmn:messageFlow id="m2" name="Situação dos leads" sourceRef="pool_com" targetRef="t_fc"/>
-<bpmn:messageFlow id="m3" name="Materiais de apoio" sourceRef="t_ent" targetRef="pool_com"/>
+<bpmn:messageFlow id="m2" name="Situação do funil de vendas" sourceRef="pool_com" targetRef="t_fc"/>
+<bpmn:messageFlow id="m3" name="Case ou material de apoio" sourceRef="t_ent" targetRef="pool_com"/>
 </bpmn:collaboration>
 <bpmn:process id="Proc_Mkt" name="Rotina semanal do Marketing" isExecutable="false">
 <bpmn:laneSet id="LaneSet_1">
 <bpmn:lane id="lane_dir" name="Diretor de Mercado">
+<bpmn:flowNodeRef>t_bdm</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>t_dir</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
 </bpmn:lane>
 <bpmn:lane id="lane_ger" name="Gerente de Marketing">
 <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
-<bpmn:flowNodeRef>t_bdm</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>t_sprint</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>t_apr</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>g_split</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>tm_fc</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>t_fc</bpmn:flowNodeRef>
-<bpmn:flowNodeRef>t_val</bpmn:flowNodeRef>
-<bpmn:flowNodeRef>g_ok</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_case</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>end_nocase</bpmn:flowNodeRef>
 </bpmn:lane>
 <bpmn:lane id="lane_mem" name="Membros de Marketing">
 <bpmn:flowNodeRef>t_mat</bpmn:flowNodeRef>
@@ -32,12 +33,17 @@
 <bpmn:flowNodeRef>t_blog</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>t_mail</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>g_incj</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>t_val</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_ok</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>t_aj</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>t_pub</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>g_blog</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>t_div</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>g_blogj</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>end_org</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>tm_qi</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>t_inb</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>end_inb</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>tm_q</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>t_nc</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>end_nc</bpmn:flowNodeRef>
@@ -46,23 +52,30 @@
 <bpmn:flowNodeRef>tm_s</bpmn:flowNodeRef>
 <bpmn:flowNodeRef>t_res</bpmn:flowNodeRef>
 </bpmn:lane>
+<bpmn:lane id="lane_men" name="Mentor de Marketing">
+<bpmn:flowNodeRef>t_mval</bpmn:flowNodeRef>
+</bpmn:lane>
 </bpmn:laneSet>
-<bpmn:startEvent id="start" name="Início da semana (segunda)">
+<bpmn:startEvent id="start" name="Início do ciclo semanal">
 <bpmn:outgoing>f1</bpmn:outgoing>
-<bpmn:timerEventDefinition id="start_td"/>
 </bpmn:startEvent>
-<bpmn:task id="t_bdm" name="Conduzir o Bom Dia Mercado com o Comercial (cerca de 30 min)">
+<bpmn:task id="t_sprint" name="Planejar o sprint da semana">
 <bpmn:incoming>f1</bpmn:incoming>
 <bpmn:outgoing>f2</bpmn:outgoing>
 </bpmn:task>
-<bpmn:task id="t_sprint" name="Planejar o sprint semanal e distribuir as demandas">
+<bpmn:task id="t_bdm" name="Conduzir o Bom Dia Mercado com o Comercial (segunda, cerca de 30 min)">
 <bpmn:incoming>f2</bpmn:incoming>
+<bpmn:outgoing>f2b</bpmn:outgoing>
+</bpmn:task>
+<bpmn:task id="t_apr" name="Apresentar o sprint da semana no Bom Dia Mercado">
+<bpmn:incoming>f2b</bpmn:incoming>
 <bpmn:outgoing>f3</bpmn:outgoing>
 </bpmn:task>
 <bpmn:parallelGateway id="g_split" name="">
 <bpmn:incoming>f3</bpmn:incoming>
 <bpmn:outgoing>f4</bpmn:outgoing>
 <bpmn:outgoing>f9</bpmn:outgoing>
+<bpmn:outgoing>f40</bpmn:outgoing>
 <bpmn:outgoing>f26</bpmn:outgoing>
 <bpmn:outgoing>f29</bpmn:outgoing>
 </bpmn:parallelGateway>
@@ -71,15 +84,23 @@
 <bpmn:outgoing>f5</bpmn:outgoing>
 <bpmn:timerEventDefinition id="tm_fc_td"/>
 </bpmn:intermediateCatchEvent>
-<bpmn:task id="t_fc" name="Participar do Forecast e identificar demandas de apoio">
+<bpmn:task id="t_fc" name="Forecast: acompanhar o funil e buscar oportunidades de cases">
 <bpmn:incoming>f5</bpmn:incoming>
-<bpmn:outgoing>f6</bpmn:outgoing>
+<bpmn:outgoing>f5b</bpmn:outgoing>
 </bpmn:task>
-<bpmn:task id="t_mat" name="Produzir cases de sucesso, blogs e materiais para leads">
+<bpmn:exclusiveGateway id="g_case" name="Há oportunidade de case?">
+<bpmn:incoming>f5b</bpmn:incoming>
+<bpmn:outgoing>f5c</bpmn:outgoing>
+<bpmn:outgoing>f6</bpmn:outgoing>
+</bpmn:exclusiveGateway>
+<bpmn:endEvent id="end_nocase" name="Sem produção de case na semana">
+<bpmn:incoming>f5c</bpmn:incoming>
+</bpmn:endEvent>
+<bpmn:task id="t_mat" name="Produzir o case de sucesso ou material de apoio">
 <bpmn:incoming>f6</bpmn:incoming>
 <bpmn:outgoing>f7</bpmn:outgoing>
 </bpmn:task>
-<bpmn:sendTask id="t_ent" name="Entregar os materiais ao Comercial">
+<bpmn:sendTask id="t_ent" name="Entregar o material ao Comercial">
 <bpmn:incoming>f7</bpmn:incoming>
 <bpmn:outgoing>f8</bpmn:outgoing>
 </bpmn:sendTask>
@@ -110,7 +131,7 @@
 <bpmn:incoming>f15</bpmn:incoming>
 <bpmn:outgoing>f16</bpmn:outgoing>
 </bpmn:inclusiveGateway>
-<bpmn:userTask id="t_val" name="Validar o conteúdo">
+<bpmn:userTask id="t_val" name="Validar o conteúdo em conversa com o time">
 <bpmn:incoming>f16</bpmn:incoming>
 <bpmn:incoming>f19</bpmn:incoming>
 <bpmn:outgoing>f17</bpmn:outgoing>
@@ -145,6 +166,18 @@
 <bpmn:endEvent id="end_org" name="Conteúdo publicado">
 <bpmn:incoming>f25</bpmn:incoming>
 </bpmn:endEvent>
+<bpmn:intermediateCatchEvent id="tm_qi" name="Quinta">
+<bpmn:incoming>f40</bpmn:incoming>
+<bpmn:outgoing>f41</bpmn:outgoing>
+<bpmn:timerEventDefinition id="tm_qi_td"/>
+</bpmn:intermediateCatchEvent>
+<bpmn:task id="t_inb" name="Analisar indicadores da semana anterior: blog, LinkedIn e Instagram">
+<bpmn:incoming>f41</bpmn:incoming>
+<bpmn:outgoing>f42</bpmn:outgoing>
+</bpmn:task>
+<bpmn:endEvent id="end_inb" name="Inbound analisado">
+<bpmn:incoming>f42</bpmn:incoming>
+</bpmn:endEvent>
 <bpmn:intermediateCatchEvent id="tm_q" name="Quinta">
 <bpmn:incoming>f26</bpmn:incoming>
 <bpmn:outgoing>f27</bpmn:outgoing>
@@ -162,12 +195,16 @@
 <bpmn:outgoing>f30</bpmn:outgoing>
 <bpmn:timerEventDefinition id="tm_t_td"/>
 </bpmn:intermediateCatchEvent>
-<bpmn:task id="t_ads" name="Otimizar o Google Ads com o mentor (até 1h30)">
+<bpmn:task id="t_ads" name="Otimizar o Google Ads: palavras-chave, anúncios e investimentos">
 <bpmn:incoming>f30</bpmn:incoming>
 <bpmn:outgoing>f31</bpmn:outgoing>
 </bpmn:task>
-<bpmn:intermediateCatchEvent id="tm_s" name="Sexta">
+<bpmn:userTask id="t_mval" name="Validar as otimizações e os materiais">
 <bpmn:incoming>f31</bpmn:incoming>
+<bpmn:outgoing>f31b</bpmn:outgoing>
+</bpmn:userTask>
+<bpmn:intermediateCatchEvent id="tm_s" name="Sexta">
+<bpmn:incoming>f31b</bpmn:incoming>
 <bpmn:outgoing>f32</bpmn:outgoing>
 <bpmn:timerEventDefinition id="tm_s_td"/>
 </bpmn:intermediateCatchEvent>
@@ -182,12 +219,15 @@
 <bpmn:endEvent id="end" name="Semana encerrada">
 <bpmn:incoming>f34</bpmn:incoming>
 </bpmn:endEvent>
-<bpmn:sequenceFlow id="f1" name="" sourceRef="start" targetRef="t_bdm"/>
-<bpmn:sequenceFlow id="f2" name="" sourceRef="t_bdm" targetRef="t_sprint"/>
-<bpmn:sequenceFlow id="f3" name="" sourceRef="t_sprint" targetRef="g_split"/>
+<bpmn:sequenceFlow id="f1" name="" sourceRef="start" targetRef="t_sprint"/>
+<bpmn:sequenceFlow id="f2" name="" sourceRef="t_sprint" targetRef="t_bdm"/>
+<bpmn:sequenceFlow id="f2b" name="" sourceRef="t_bdm" targetRef="t_apr"/>
+<bpmn:sequenceFlow id="f3" name="" sourceRef="t_apr" targetRef="g_split"/>
 <bpmn:sequenceFlow id="f4" name="Apoio ao Comercial" sourceRef="g_split" targetRef="tm_fc"/>
 <bpmn:sequenceFlow id="f5" name="" sourceRef="tm_fc" targetRef="t_fc"/>
-<bpmn:sequenceFlow id="f6" name="" sourceRef="t_fc" targetRef="t_mat"/>
+<bpmn:sequenceFlow id="f5b" name="" sourceRef="t_fc" targetRef="g_case"/>
+<bpmn:sequenceFlow id="f5c" name="Não" sourceRef="g_case" targetRef="end_nocase"/>
+<bpmn:sequenceFlow id="f6" name="Sim" sourceRef="g_case" targetRef="t_mat"/>
 <bpmn:sequenceFlow id="f7" name="" sourceRef="t_mat" targetRef="t_ent"/>
 <bpmn:sequenceFlow id="f8" name="" sourceRef="t_ent" targetRef="end_fc"/>
 <bpmn:sequenceFlow id="f9" name="Tráfego orgânico" sourceRef="g_split" targetRef="g_inc"/>
@@ -207,286 +247,337 @@
 <bpmn:sequenceFlow id="f23" name="Não" sourceRef="g_blog" targetRef="g_blogj"/>
 <bpmn:sequenceFlow id="f24" name="" sourceRef="t_div" targetRef="g_blogj"/>
 <bpmn:sequenceFlow id="f25" name="" sourceRef="g_blogj" targetRef="end_org"/>
+<bpmn:sequenceFlow id="f40" name="Análise de Inbound" sourceRef="g_split" targetRef="tm_qi"/>
+<bpmn:sequenceFlow id="f41" name="" sourceRef="tm_qi" targetRef="t_inb"/>
+<bpmn:sequenceFlow id="f42" name="" sourceRef="t_inb" targetRef="end_inb"/>
 <bpmn:sequenceFlow id="f26" name="Novos canais" sourceRef="g_split" targetRef="tm_q"/>
 <bpmn:sequenceFlow id="f27" name="" sourceRef="tm_q" targetRef="t_nc"/>
 <bpmn:sequenceFlow id="f28" name="" sourceRef="t_nc" targetRef="end_nc"/>
 <bpmn:sequenceFlow id="f29" name="Tráfego pago" sourceRef="g_split" targetRef="tm_t"/>
 <bpmn:sequenceFlow id="f30" name="" sourceRef="tm_t" targetRef="t_ads"/>
-<bpmn:sequenceFlow id="f31" name="" sourceRef="t_ads" targetRef="tm_s"/>
+<bpmn:sequenceFlow id="f31" name="" sourceRef="t_ads" targetRef="t_mval"/>
+<bpmn:sequenceFlow id="f31b" name="" sourceRef="t_mval" targetRef="tm_s"/>
 <bpmn:sequenceFlow id="f32" name="" sourceRef="tm_s" targetRef="t_res"/>
 <bpmn:sequenceFlow id="f33" name="" sourceRef="t_res" targetRef="t_dir"/>
 <bpmn:sequenceFlow id="f34" name="" sourceRef="t_dir" targetRef="end"/>
-<bpmn:textAnnotation id="a1"><bpmn:text>Potencial gargalo: validações centralizadas na gerente. Hipótese a validar com a equipe.</bpmn:text></bpmn:textAnnotation>
+<bpmn:textAnnotation id="a2"><bpmn:text>Dependência do mentor confirmada pela diretoria: mesmo quando não participa do rito, ele recebe os materiais para validar. Também apoia a análise de sexta.</bpmn:text></bpmn:textAnnotation>
+<bpmn:association id="a2_as" sourceRef="t_mval" targetRef="a2"/>
+<bpmn:textAnnotation id="a1"><bpmn:text>Validação feita em conversa direta com o time, não só pela gerente.</bpmn:text></bpmn:textAnnotation>
 <bpmn:association id="a1_as" sourceRef="t_val" targetRef="a1"/>
-<bpmn:textAnnotation id="a2"><bpmn:text>Suporte técnico do mentor na otimização e na análise. Dependência do mentor é hipótese a validar.</bpmn:text></bpmn:textAnnotation>
-<bpmn:association id="a2_as" sourceRef="t_res" targetRef="a2"/>
-<bpmn:textAnnotation id="a3"><bpmn:text>Dias dos ritos sujeitos a confirmação, conforme o mapeamento.</bpmn:text></bpmn:textAnnotation>
-<bpmn:association id="a3_as" sourceRef="start" targetRef="a3"/>
 </bpmn:process>
 <bpmndi:BPMNDiagram id="Diag_1"><bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_Mkt">
-<bpmndi:BPMNShape id="pool_mkt_di" bpmnElement="pool_mkt" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="160" y="160" width="2280" height="1020"/></bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="pool_com_di" bpmnElement="pool_com" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="160" y="40" width="2280" height="80"/></bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="lane_dir_di" bpmnElement="lane_dir" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="190" y="160" width="2250" height="130"/></bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="lane_ger_di" bpmnElement="lane_ger" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="190" y="290" width="2250" height="270"/></bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="lane_mem_di" bpmnElement="lane_mem" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="190" y="560" width="2250" height="620"/></bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="start_di" bpmnElement="start" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="242.0" y="362.0" width="36" height="36"/>
-<bpmndi:BPMNLabel><dc:Bounds x="215.0" y="403.0" width="90" height="27"/></bpmndi:BPMNLabel>
+<bpmndi:BPMNShape id="pool_mkt_di" bpmnElement="pool_mkt" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="160" y="160" width="2470" height="1270"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="pool_com_di" bpmnElement="pool_com" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="160" y="40" width="2470" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane_dir_di" bpmnElement="lane_dir" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="190" y="160" width="2440" height="140"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane_ger_di" bpmnElement="lane_ger" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="190" y="300" width="2440" height="260"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane_mem_di" bpmnElement="lane_mem" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="190" y="560" width="2440" height="690"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane_men_di" bpmnElement="lane_men" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="190" y="1250" width="2440" height="180"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="start_di" bpmnElement="start" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="232.0" y="362.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="205.0" y="403.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_bdm_di" bpmnElement="t_bdm" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="320.0" y="345.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="t_sprint_di" bpmnElement="t_sprint" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="310.0" y="345.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_sprint_di" bpmnElement="t_sprint" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="490.0" y="345.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="t_bdm_di" bpmnElement="t_bdm" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="490.0" y="195.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="g_split_di" bpmnElement="g_split" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="675.0" y="355.0" width="50" height="50"/>
+<bpmndi:BPMNShape id="t_apr_di" bpmnElement="t_apr" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="670.0" y="345.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="tm_fc_di" bpmnElement="tm_fc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="772.0" y="462.0" width="36" height="36"/>
-<bpmndi:BPMNLabel><dc:Bounds x="745.0" y="503.0" width="90" height="27"/></bpmndi:BPMNLabel>
+<bpmndi:BPMNShape id="g_split_di" bpmnElement="g_split" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="855.0" y="355.0" width="50" height="50"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_fc_di" bpmnElement="t_fc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="850.0" y="445.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="tm_fc_di" bpmnElement="tm_fc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="952.0" y="462.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="925.0" y="503.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_mat_di" bpmnElement="t_mat" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="850.0" y="605.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="t_fc_di" bpmnElement="t_fc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1030.0" y="445.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_ent_di" bpmnElement="t_ent" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1010.0" y="605.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="g_case_di" bpmnElement="g_case" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1215.0" y="455.0" width="50" height="50"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1175.0" y="411.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="end_fc_di" bpmnElement="end_fc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1192.0" y="622.0" width="36" height="36"/>
-<bpmndi:BPMNLabel><dc:Bounds x="1165.0" y="663.0" width="90" height="27"/></bpmndi:BPMNLabel>
+<bpmndi:BPMNShape id="end_nocase_di" bpmnElement="end_nocase" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1322.0" y="462.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1295.0" y="503.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="g_inc_di" bpmnElement="g_inc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="765.0" y="795.0" width="50" height="50"/>
+<bpmndi:BPMNShape id="t_mat_di" bpmnElement="t_mat" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1170.0" y="605.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_soc_di" bpmnElement="t_soc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="870.0" y="695.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="t_ent_di" bpmnElement="t_ent" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1330.0" y="605.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_blog_di" bpmnElement="t_blog" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="870.0" y="785.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="end_fc_di" bpmnElement="end_fc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1512.0" y="622.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1485.0" y="663.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_mail_di" bpmnElement="t_mail" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="870.0" y="875.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="g_inc_di" bpmnElement="g_inc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="945.0" y="805.0" width="50" height="50"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="g_incj_di" bpmnElement="g_incj" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1055.0" y="795.0" width="50" height="50"/>
+<bpmndi:BPMNShape id="t_soc_di" bpmnElement="t_soc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1050.0" y="705.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_val_di" bpmnElement="t_val" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1180.0" y="345.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="t_blog_di" bpmnElement="t_blog" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1050.0" y="795.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="g_ok_di" bpmnElement="g_ok" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1375.0" y="355.0" width="50" height="50"/>
-<bpmndi:BPMNLabel><dc:Bounds x="1370.0" y="329.0" width="90" height="27"/></bpmndi:BPMNLabel>
+<bpmndi:BPMNShape id="t_mail_di" bpmnElement="t_mail" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1050.0" y="885.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_aj_di" bpmnElement="t_aj" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1330.0" y="605.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="g_incj_di" bpmnElement="g_incj" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1235.0" y="805.0" width="50" height="50"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_pub_di" bpmnElement="t_pub" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1490.0" y="785.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="t_val_di" bpmnElement="t_val" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1330.0" y="795.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="g_blog_di" bpmnElement="g_blog" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1685.0" y="795.0" width="50" height="50"/>
-<bpmndi:BPMNLabel><dc:Bounds x="1665.0" y="849.0" width="90" height="27"/></bpmndi:BPMNLabel>
+<bpmndi:BPMNShape id="g_ok_di" bpmnElement="g_ok" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1525.0" y="805.0" width="50" height="50"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1505.0" y="775.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_div_di" bpmnElement="t_div" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1780.0" y="695.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="t_aj_di" bpmnElement="t_aj" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1480.0" y="895.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="g_blogj_di" bpmnElement="g_blogj" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1965.0" y="795.0" width="50" height="50"/>
+<bpmndi:BPMNShape id="t_pub_di" bpmnElement="t_pub" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1630.0" y="795.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="end_org_di" bpmnElement="end_org" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="2072.0" y="802.0" width="36" height="36"/>
-<bpmndi:BPMNLabel><dc:Bounds x="2045.0" y="843.0" width="90" height="27"/></bpmndi:BPMNLabel>
+<bpmndi:BPMNShape id="g_blog_di" bpmnElement="g_blog" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1825.0" y="805.0" width="50" height="50"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1805.0" y="859.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="tm_q_di" bpmnElement="tm_q" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="772.0" y="1002.0" width="36" height="36"/>
-<bpmndi:BPMNLabel><dc:Bounds x="745.0" y="1043.0" width="90" height="27"/></bpmndi:BPMNLabel>
+<bpmndi:BPMNShape id="t_div_di" bpmnElement="t_div" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1920.0" y="705.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_nc_di" bpmnElement="t_nc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="870.0" y="985.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="g_blogj_di" bpmnElement="g_blogj" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="2105.0" y="805.0" width="50" height="50"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="end_nc_di" bpmnElement="end_nc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1072.0" y="1002.0" width="36" height="36"/>
-<bpmndi:BPMNLabel><dc:Bounds x="1045.0" y="1043.0" width="90" height="27"/></bpmndi:BPMNLabel>
+<bpmndi:BPMNShape id="end_org_di" bpmnElement="end_org" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="2212.0" y="812.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="2185.0" y="853.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="tm_t_di" bpmnElement="tm_t" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="772.0" y="1102.0" width="36" height="36"/>
-<bpmndi:BPMNLabel><dc:Bounds x="745.0" y="1143.0" width="90" height="27"/></bpmndi:BPMNLabel>
+<bpmndi:BPMNShape id="tm_qi_di" bpmnElement="tm_qi" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="952.0" y="992.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="925.0" y="1033.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_ads_di" bpmnElement="t_ads" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="870.0" y="1085.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="t_inb_di" bpmnElement="t_inb" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1050.0" y="975.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="tm_s_di" bpmnElement="tm_s" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1072.0" y="1102.0" width="36" height="36"/>
-<bpmndi:BPMNLabel><dc:Bounds x="1045.0" y="1143.0" width="90" height="27"/></bpmndi:BPMNLabel>
+<bpmndi:BPMNShape id="end_inb_di" bpmnElement="end_inb" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1252.0" y="992.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1225.0" y="1033.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_res_di" bpmnElement="t_res" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1170.0" y="1085.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="tm_q_di" bpmnElement="tm_q" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="952.0" y="1082.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="925.0" y="1123.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="t_dir_di" bpmnElement="t_dir" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="2160.0" y="190.0" width="140" height="70"/>
+<bpmndi:BPMNShape id="t_nc_di" bpmnElement="t_nc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1050.0" y="1065.0" width="140" height="70"/>
 </bpmndi:BPMNShape>
-<bpmndi:BPMNShape id="end_di" bpmnElement="end" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="2352.0" y="207.0" width="36" height="36"/>
-<bpmndi:BPMNLabel><dc:Bounds x="2325.0" y="248.0" width="90" height="27"/></bpmndi:BPMNLabel>
+<bpmndi:BPMNShape id="end_nc_di" bpmnElement="end_nc" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1252.0" y="1082.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1225.0" y="1123.0" width="90" height="27"/></bpmndi:BPMNLabel>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="tm_t_di" bpmnElement="tm_t" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="952.0" y="1172.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="925.0" y="1213.0" width="90" height="27"/></bpmndi:BPMNLabel>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t_ads_di" bpmnElement="t_ads" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1050.0" y="1155.0" width="140" height="70"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t_mval_di" bpmnElement="t_mval" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1210.0" y="1285.0" width="140" height="70"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="tm_s_di" bpmnElement="tm_s" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1422.0" y="1172.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1395.0" y="1213.0" width="90" height="27"/></bpmndi:BPMNLabel>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t_res_di" bpmnElement="t_res" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="1520.0" y="1155.0" width="140" height="70"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t_dir_di" bpmnElement="t_dir" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="2330.0" y="195.0" width="140" height="70"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="end_di" bpmnElement="end" bioc:stroke="#000000" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#000000"><dc:Bounds x="2522.0" y="212.0" width="36" height="36"/>
+<bpmndi:BPMNLabel><dc:Bounds x="2495.0" y="253.0" width="90" height="27"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNShape>
 <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="278.0" y="380"/>
-<di:waypoint x="320.0" y="380"/>
+<di:waypoint x="268.0" y="380"/>
+<di:waypoint x="310.0" y="380"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="460.0" y="380"/>
-<di:waypoint x="490.0" y="380"/>
+<di:waypoint x="450.0" y="380"/>
+<di:waypoint x="470" y="380"/>
+<di:waypoint x="470" y="230"/>
+<di:waypoint x="490.0" y="230"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f2b_di" bpmnElement="f2b" bioc:stroke="#000000" color:border-color="#000000">
+<di:waypoint x="630.0" y="230"/>
+<di:waypoint x="650" y="230"/>
+<di:waypoint x="650" y="380"/>
+<di:waypoint x="670.0" y="380"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="630.0" y="380"/>
-<di:waypoint x="675.0" y="380"/>
+<di:waypoint x="810.0" y="380"/>
+<di:waypoint x="855.0" y="380"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="725.0" y="380"/>
-<di:waypoint x="745" y="380"/>
-<di:waypoint x="745" y="480"/>
-<di:waypoint x="772.0" y="480"/>
-<bpmndi:BPMNLabel><dc:Bounds x="752" y="418" width="80" height="14"/></bpmndi:BPMNLabel>
+<di:waypoint x="905.0" y="380"/>
+<di:waypoint x="925" y="380"/>
+<di:waypoint x="925" y="480"/>
+<di:waypoint x="952.0" y="480"/>
+<bpmndi:BPMNLabel><dc:Bounds x="930" y="418" width="80" height="14"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="808.0" y="480"/>
-<di:waypoint x="850.0" y="480"/>
+<di:waypoint x="988.0" y="480"/>
+<di:waypoint x="1030.0" y="480"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f5b_di" bpmnElement="f5b" bioc:stroke="#000000" color:border-color="#000000">
+<di:waypoint x="1170.0" y="480"/>
+<di:waypoint x="1215.0" y="480"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f5c_di" bpmnElement="f5c" bioc:stroke="#000000" color:border-color="#000000">
+<di:waypoint x="1265.0" y="480"/>
+<di:waypoint x="1322.0" y="480"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1270" y="462" width="80" height="14"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="920" y="515.0"/>
-<di:waypoint x="920" y="605.0"/>
+<di:waypoint x="1240" y="505.0"/>
+<di:waypoint x="1240" y="605.0"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1248" y="515" width="80" height="14"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="990.0" y="640"/>
-<di:waypoint x="1010.0" y="640"/>
+<di:waypoint x="1310.0" y="640"/>
+<di:waypoint x="1330.0" y="640"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1150.0" y="640"/>
-<di:waypoint x="1192.0" y="640"/>
+<di:waypoint x="1470.0" y="640"/>
+<di:waypoint x="1512.0" y="640"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="700" y="405.0"/>
-<di:waypoint x="700" y="820"/>
-<di:waypoint x="765.0" y="820"/>
-<bpmndi:BPMNLabel><dc:Bounds x="706" y="780" width="80" height="14"/></bpmndi:BPMNLabel>
+<di:waypoint x="880" y="405.0"/>
+<di:waypoint x="880" y="830"/>
+<di:waypoint x="945.0" y="830"/>
+<bpmndi:BPMNLabel><dc:Bounds x="886" y="802" width="80" height="14"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="790" y="795.0"/>
-<di:waypoint x="790" y="730"/>
-<di:waypoint x="870.0" y="730"/>
+<di:waypoint x="970" y="805.0"/>
+<di:waypoint x="970" y="740"/>
+<di:waypoint x="1050.0" y="740"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="815.0" y="820"/>
-<di:waypoint x="870.0" y="820"/>
+<di:waypoint x="995.0" y="830"/>
+<di:waypoint x="1050.0" y="830"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="790" y="845.0"/>
-<di:waypoint x="790" y="910"/>
-<di:waypoint x="870.0" y="910"/>
+<di:waypoint x="970" y="855.0"/>
+<di:waypoint x="970" y="920"/>
+<di:waypoint x="1050.0" y="920"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1010.0" y="730"/>
-<di:waypoint x="1080" y="730"/>
-<di:waypoint x="1080" y="795.0"/>
+<di:waypoint x="1190.0" y="740"/>
+<di:waypoint x="1260" y="740"/>
+<di:waypoint x="1260" y="805.0"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1010.0" y="820"/>
-<di:waypoint x="1055.0" y="820"/>
+<di:waypoint x="1190.0" y="830"/>
+<di:waypoint x="1235.0" y="830"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1010.0" y="910"/>
-<di:waypoint x="1080" y="910"/>
-<di:waypoint x="1080" y="845.0"/>
+<di:waypoint x="1190.0" y="920"/>
+<di:waypoint x="1260" y="920"/>
+<di:waypoint x="1260" y="855.0"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1105.0" y="820"/>
-<di:waypoint x="1150" y="820"/>
-<di:waypoint x="1150" y="380"/>
-<di:waypoint x="1180.0" y="380"/>
+<di:waypoint x="1285.0" y="830"/>
+<di:waypoint x="1330.0" y="830"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f17_di" bpmnElement="f17" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1320.0" y="380"/>
-<di:waypoint x="1375.0" y="380"/>
+<di:waypoint x="1470.0" y="830"/>
+<di:waypoint x="1525.0" y="830"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f18_di" bpmnElement="f18" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1400" y="405.0"/>
-<di:waypoint x="1400" y="605.0"/>
-<bpmndi:BPMNLabel><dc:Bounds x="1408" y="415" width="80" height="14"/></bpmndi:BPMNLabel>
+<di:waypoint x="1550" y="855.0"/>
+<di:waypoint x="1550" y="895.0"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1558" y="862" width="80" height="14"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f19_di" bpmnElement="f19" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1330.0" y="640"/>
-<di:waypoint x="1250" y="640"/>
-<di:waypoint x="1250" y="415.0"/>
+<di:waypoint x="1480.0" y="930"/>
+<di:waypoint x="1400" y="930"/>
+<di:waypoint x="1400" y="865.0"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f20_di" bpmnElement="f20" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1425.0" y="380"/>
-<di:waypoint x="1560" y="380"/>
-<di:waypoint x="1560" y="785.0"/>
-<bpmndi:BPMNLabel><dc:Bounds x="1440" y="360" width="80" height="14"/></bpmndi:BPMNLabel>
+<di:waypoint x="1575.0" y="830"/>
+<di:waypoint x="1630.0" y="830"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1580" y="812" width="80" height="14"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f21_di" bpmnElement="f21" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1630.0" y="820"/>
-<di:waypoint x="1685.0" y="820"/>
+<di:waypoint x="1770.0" y="830"/>
+<di:waypoint x="1825.0" y="830"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f22_di" bpmnElement="f22" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1710" y="795.0"/>
-<di:waypoint x="1710" y="730"/>
-<di:waypoint x="1780.0" y="730"/>
-<bpmndi:BPMNLabel><dc:Bounds x="1716" y="765" width="80" height="14"/></bpmndi:BPMNLabel>
+<di:waypoint x="1850" y="805.0"/>
+<di:waypoint x="1850" y="740"/>
+<di:waypoint x="1920.0" y="740"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1856" y="765" width="80" height="14"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f23_di" bpmnElement="f23" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1735.0" y="820"/>
-<di:waypoint x="1965.0" y="820"/>
-<bpmndi:BPMNLabel><dc:Bounds x="1735" y="800" width="80" height="14"/></bpmndi:BPMNLabel>
+<di:waypoint x="1875.0" y="830"/>
+<di:waypoint x="2105.0" y="830"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1880" y="812" width="80" height="14"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f24_di" bpmnElement="f24" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1920.0" y="730"/>
-<di:waypoint x="1990" y="730"/>
-<di:waypoint x="1990" y="795.0"/>
+<di:waypoint x="2060.0" y="740"/>
+<di:waypoint x="2130" y="740"/>
+<di:waypoint x="2130" y="805.0"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f25_di" bpmnElement="f25" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="2015.0" y="820"/>
-<di:waypoint x="2072.0" y="820"/>
+<di:waypoint x="2155.0" y="830"/>
+<di:waypoint x="2212.0" y="830"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f40_di" bpmnElement="f40" bioc:stroke="#000000" color:border-color="#000000">
+<di:waypoint x="880" y="405.0"/>
+<di:waypoint x="880" y="1010"/>
+<di:waypoint x="952.0" y="1010"/>
+<bpmndi:BPMNLabel><dc:Bounds x="886" y="982" width="80" height="14"/></bpmndi:BPMNLabel>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f41_di" bpmnElement="f41" bioc:stroke="#000000" color:border-color="#000000">
+<di:waypoint x="988.0" y="1010"/>
+<di:waypoint x="1050.0" y="1010"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f42_di" bpmnElement="f42" bioc:stroke="#000000" color:border-color="#000000">
+<di:waypoint x="1190.0" y="1010"/>
+<di:waypoint x="1252.0" y="1010"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f26_di" bpmnElement="f26" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="700" y="405.0"/>
-<di:waypoint x="700" y="1020"/>
-<di:waypoint x="772.0" y="1020"/>
-<bpmndi:BPMNLabel><dc:Bounds x="706" y="990" width="80" height="14"/></bpmndi:BPMNLabel>
+<di:waypoint x="880" y="405.0"/>
+<di:waypoint x="880" y="1100"/>
+<di:waypoint x="952.0" y="1100"/>
+<bpmndi:BPMNLabel><dc:Bounds x="886" y="1072" width="80" height="14"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f27_di" bpmnElement="f27" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="808.0" y="1020"/>
-<di:waypoint x="870.0" y="1020"/>
+<di:waypoint x="988.0" y="1100"/>
+<di:waypoint x="1050.0" y="1100"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f28_di" bpmnElement="f28" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1010.0" y="1020"/>
-<di:waypoint x="1072.0" y="1020"/>
+<di:waypoint x="1190.0" y="1100"/>
+<di:waypoint x="1252.0" y="1100"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f29_di" bpmnElement="f29" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="700" y="405.0"/>
-<di:waypoint x="700" y="1120"/>
-<di:waypoint x="772.0" y="1120"/>
-<bpmndi:BPMNLabel><dc:Bounds x="706" y="1090" width="80" height="14"/></bpmndi:BPMNLabel>
+<di:waypoint x="880" y="405.0"/>
+<di:waypoint x="880" y="1190"/>
+<di:waypoint x="952.0" y="1190"/>
+<bpmndi:BPMNLabel><dc:Bounds x="886" y="1162" width="80" height="14"/></bpmndi:BPMNLabel>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f30_di" bpmnElement="f30" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="808.0" y="1120"/>
-<di:waypoint x="870.0" y="1120"/>
+<di:waypoint x="988.0" y="1190"/>
+<di:waypoint x="1050.0" y="1190"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f31_di" bpmnElement="f31" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1010.0" y="1120"/>
-<di:waypoint x="1072.0" y="1120"/>
+<di:waypoint x="1190.0" y="1190"/>
+<di:waypoint x="1280" y="1190"/>
+<di:waypoint x="1280" y="1285.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f31b_di" bpmnElement="f31b" bioc:stroke="#000000" color:border-color="#000000">
+<di:waypoint x="1350.0" y="1320"/>
+<di:waypoint x="1440" y="1320"/>
+<di:waypoint x="1440" y="1208.0"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f32_di" bpmnElement="f32" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1108.0" y="1120"/>
-<di:waypoint x="1170.0" y="1120"/>
+<di:waypoint x="1458.0" y="1190"/>
+<di:waypoint x="1520.0" y="1190"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f33_di" bpmnElement="f33" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1310.0" y="1120"/>
-<di:waypoint x="2230" y="1120"/>
-<di:waypoint x="2230" y="260.0"/>
+<di:waypoint x="1660.0" y="1190"/>
+<di:waypoint x="2400" y="1190"/>
+<di:waypoint x="2400" y="265.0"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="f34_di" bpmnElement="f34" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="2300.0" y="225"/>
-<di:waypoint x="2352.0" y="225"/>
+<di:waypoint x="2470.0" y="230"/>
+<di:waypoint x="2522.0" y="230"/>
 </bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="m1_di" bpmnElement="m1" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="390" y="120"/>
-<di:waypoint x="390" y="345.0"/>
-<bpmndi:BPMNLabel><dc:Bounds x="398" y="128" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<di:waypoint x="560" y="120"/>
+<di:waypoint x="560" y="195.0"/>
+<bpmndi:BPMNLabel><dc:Bounds x="568" y="128" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="m2_di" bpmnElement="m2" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="920" y="120"/>
-<di:waypoint x="920" y="445.0"/>
-<bpmndi:BPMNLabel><dc:Bounds x="928" y="128" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<di:waypoint x="1100" y="120"/>
+<di:waypoint x="1100" y="445.0"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1108" y="128" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
 <bpmndi:BPMNEdge id="m3_di" bpmnElement="m3" bioc:stroke="#000000" color:border-color="#000000">
-<di:waypoint x="1080" y="605.0"/>
-<di:waypoint x="1080" y="120"/>
-<bpmndi:BPMNLabel><dc:Bounds x="1088" y="128" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
-<bpmndi:BPMNShape id="a1_di" bpmnElement="a1" bioc:stroke="#000000"><dc:Bounds x="1100" y="298" width="330" height="40"/></bpmndi:BPMNShape>
-<bpmndi:BPMNEdge id="a1_as_di" bpmnElement="a1_as" bioc:stroke="#000000">
-<di:waypoint x="1235" y="345"/>
-<di:waypoint x="1225" y="342"/>
-</bpmndi:BPMNEdge>
-<bpmndi:BPMNShape id="a2_di" bpmnElement="a2" bioc:stroke="#000000"><dc:Bounds x="1330" y="985" width="270" height="62"/></bpmndi:BPMNShape>
+<di:waypoint x="1400" y="605.0"/>
+<di:waypoint x="1400" y="120"/>
+<bpmndi:BPMNLabel><dc:Bounds x="1408" y="128" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNShape id="a2_di" bpmnElement="a2" bioc:stroke="#000000"><dc:Bounds x="1320" y="1362" width="520" height="40"/></bpmndi:BPMNShape>
 <bpmndi:BPMNEdge id="a2_as_di" bpmnElement="a2_as" bioc:stroke="#000000">
-<di:waypoint x="1290" y="1085"/>
-<di:waypoint x="1360" y="1047"/>
+<di:waypoint x="1300" y="1355"/>
+<di:waypoint x="1320" y="1380"/>
 </bpmndi:BPMNEdge>
-<bpmndi:BPMNShape id="a3_di" bpmnElement="a3" bioc:stroke="#000000"><dc:Bounds x="230" y="470" width="200" height="50"/></bpmndi:BPMNShape>
-<bpmndi:BPMNEdge id="a3_as_di" bpmnElement="a3_as" bioc:stroke="#000000">
-<di:waypoint x="266" y="398"/>
-<di:waypoint x="290" y="470"/>
+<bpmndi:BPMNShape id="a1_di" bpmnElement="a1" bioc:stroke="#000000"><dc:Bounds x="1300" y="738" width="250" height="40"/></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="a1_as_di" bpmnElement="a1_as" bioc:stroke="#000000">
+<di:waypoint x="1390" y="795"/>
+<di:waypoint x="1380" y="778"/>
 </bpmndi:BPMNEdge>
 </bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>
