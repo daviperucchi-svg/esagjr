@@ -247,7 +247,10 @@ const PhotoStack: React.FC<{folder: string; per: number; label: string; style: R
   const k = f % per;
   return (
     <div style={{position: 'absolute', overflow: 'hidden', borderRadius: 18, ...style}}>
-      <Img src={staticFile(imgs[i].path)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.04 + k / per * 0.1})`}} />
+      {(imgs[i].width || 1) > (imgs[i].height || 1) ? (<>
+        <Img src={staticFile(imgs[i].path)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(30px) brightness(0.5)', transform: 'scale(1.2)'}} />
+        <Img src={staticFile(imgs[i].path)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', transform: `scale(${1 + k / per * 0.05})`}} />
+      </>) : <Img src={staticFile(imgs[i].path)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.04 + k / per * 0.1})`}} />}
       {flash ? <div style={{position: 'absolute', inset: 0, background: '#fff', opacity: interpolate(k, [0, 4], [0.85, 0], {extrapolateRight: 'clamp'})}} /> : null}
     </div>
   );
@@ -468,11 +471,12 @@ export const LulaLaugh: React.FC<{dur: number}> = ({dur}) => {
     <AbsoluteFill style={{background: '#000', ...center}}>
       {imgs.length ? (
         <div style={{position: 'absolute', inset: 0, overflow: 'hidden'}}>
-          <Img src={staticFile(imgs[i % imgs.length].path)} style={{width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '72% 30%', transform: `scale(${sc}) rotate(${rot * k / per}deg)`}} />
+          <Img src={staticFile(imgs[i % imgs.length].path)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(40px) brightness(0.45)', transform: 'scale(1.2)'}} />
+          <Img src={staticFile(imgs[i % imgs.length].path)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', transform: `scale(${1 + (k / per) * 0.08}) rotate(${(rot * k / per) * 0.4}deg)`}} />
         </div>
       ) : <div style={{position: 'absolute', inset: 80}}><Placeholder label="joao/lula/lula_01.jpg ... lula_04.jpg" hint="fotos do Lula rindo" /></div>}
-      {['KKKKKKK', 'KKKKKKKKKK', 'KAKAKAKAKA', 'KKKKKKKKKKKKK'].map((t, j) => (
-        <div key={j} style={{position: 'absolute', left: 120 + (j % 2) * 900, top: 120 + j * 220, fontFamily: 'Anton', fontSize: 110, color: '#ffe600', WebkitTextStroke: '5px #000',
+      {['KKKKKK', 'KKKKKKK', 'KAKAKA', 'KKKKKKK'].map((t, j) => (
+        <div key={j} style={{position: 'absolute', left: j % 2 ? 1420 : 80, top: 120 + j * 220, fontFamily: 'Anton', fontSize: 100, color: '#ffe600', WebkitTextStroke: '5px #000',
           opacity: f > j * s(0.9) ? 1 : 0, transform: `rotate(${(j % 2 ? 6 : -6)}deg) scale(${1 + 0.05 * Math.sin(f / 2 + j)})`}}>{t}</div>
       ))}
       <AbsoluteFill style={{background: '#fff', opacity: interpolate(k, [0, 3], [0.6, 0], {extrapolateRight: 'clamp'})}} />

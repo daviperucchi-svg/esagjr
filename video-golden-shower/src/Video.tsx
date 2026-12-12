@@ -17,7 +17,7 @@ export const TRIM: Record<string, {start: number; cap: number}> = {
   'media/feedbacks/feedback_01': {start: 0, cap: 9},
   'media/feedbacks/feedback_02': {start: 0, cap: 9},
   'media/feedbacks/feedback_03': {start: 0, cap: 9},
-  'media/joao/joao_sino': {start: 0, cap: 12.5},
+  'media/joao/joao_sino': {start: 0, cap: 9},
   'media/joao/joao_sabatina_lula': {start: 0, cap: 16},
 };
 const tv = (p: string, reserved: number) => vdur(p, reserved, TRIM[p].cap, TRIM[p].start);
