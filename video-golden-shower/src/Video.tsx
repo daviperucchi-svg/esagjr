@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Sequence, interpolate, staticFile} from 'remotion';
 import {fontCss, findMedia, s} from './lib';
 import * as S from './scenes';
+import {AUDIO} from './audio';
 
 type Sfx = {f: string; at: number; vol?: number; from?: number; len?: number};
 type Scene = {id: string; dur: number; el: (dur: number) => React.ReactNode; sfx?: Sfx[]};
@@ -80,7 +81,7 @@ export const SCENES: Scene[] = [
   {id: 'caio', dur: 9.5, el: (d) => <S.Caio dur={d} />, sfx: [0, 3.2, 6.4].flatMap((at) => [{f: 'cinematic-thunder-big.wav', at, vol: 0.8}, {f: 'zap.wav', at, vol: 0.5}])},
   {id: 'caio2', dur: vdur('media/caio/caio_sensual', 5, 6), el: (d) => <S.CaioSensual dur={d} />, sfx: [{f: 'zap.wav', at: 0, vol: 0.6}, {f: 'choir.wav', at: 0.2, vol: 0.35}]},
   {id: 'chico', dur: 11, el: (d) => <S.Chico dur={d} />, sfx: [{f: 'whoosh-medium-hard.wav', at: 0, vol: 0.6}, {f: 'pop-large-in.wav', at: 3.6, vol: 0.7}, {f: 'pop-large-in.wav', at: 4.5, vol: 0.7}, {f: 'notification-failure-pluck.wav', at: 5.4, vol: 0.8}]},
-  {id: 'davi', dur: 12.5, el: (d) => <S.Davi dur={d} />, sfx: [{f: 'digital-hacker.wav', at: 0, vol: 0.6}, {f: 'keyboard-typing-quick-long.wav', at: 0.1, vol: 0.6, len: 4}, {f: 'digital-decrypt.wav', at: 3.6, vol: 0.6}, {f: 'boom.wav', at: 4.6, vol: 1}, {f: 'celebration-applause-big.wav', at: 4.7, vol: 0.8}, {f: 'pop-small-bubble.wav', at: 8.8, vol: 0.6}]},
+  {id: 'davi', dur: 13.3, el: (d) => <S.Davi dur={d} />, sfx: [{f: 'digital-hacker.wav', at: 0, vol: 0.6}, {f: 'keyboard-typing-quick-long.wav', at: 0.1, vol: 0.6, len: 4}, {f: 'digital-decrypt.wav', at: 3.6, vol: 0.6}, {f: 'boom.wav', at: 4.6, vol: 1}, {f: 'celebration-applause-big.wav', at: 4.7, vol: 0.8}, {f: 'pop-small-bubble.wav', at: 8.8, vol: 0.6}]},
   {id: 'jq', dur: 5.5, el: (d) => <S.JoaoQuestion dur={d} />, sfx: [{f: 'heartbeat.wav', at: 0, vol: 0.8, len: 2.4}, {f: 'drumroll_crash.wav', at: 2.0, vol: 0.9, len: 3.5}]},
   {id: 'sino', dur: tv('media/joao/joao_sino', 8), el: (d) => <S.FullVideo dur={d} prefix="media/joao/joao_sino" label="joao/joao_sino.mp4" tag="ARQUIVO HISTÓRICO" startFrom={TRIM['media/joao/joao_sino'].start} />, sfx: [{f: 'airhorn.wav', at: 2.8, vol: 0.45}]},
   {id: 'joao', dur: 8, el: (d) => <S.Joao dur={d} />, sfx: [{f: 'choir.wav', at: 0, vol: 0.8}, {f: 'impact-heavy-firm.wav', at: 2.2, vol: 0.7}, {f: 'impact-heavy-firm.wav', at: 4.0, vol: 0.7}, {f: 'cinematic-slam-big.wav', at: 5.8, vol: 0.8}]},
@@ -97,7 +98,7 @@ export const SCENES: Scene[] = [
       {from: 10.8, to: 12.5, text: 'assumindo ANO QUE VEM', hl: true},
       {from: 12.5, to: 15.6, text: 'e aumentando os impostos, as taxas.'},
     ]} pop={{at: 11.2, text: 'ANO QUE VEM???'}} zoom={{x: 1440, y: 425, scale: 2.6, in: [7.5, 9.0], out: [14.6, 15.6]}} />, sfx: [{f: 'record_scratch.wav', at: 11.1, vol: 0.8}, {f: 'boom.wav', at: 11.2, vol: 0.9}]},
-  {id: 'lula', dur: 5.5, el: (d) => <S.LulaLaugh dur={d} />, sfx: [{f: 'laugh-1.mp3', at: 0, vol: 1}, {f: 'boom.wav', at: 0, vol: 0.7}]},
+  {id: 'lula', dur: 7.5, el: (d) => <S.LulaLaugh dur={d} />, sfx: [{f: 'laugh-1.mp3', at: 0, vol: 1}, {f: 'boom.wav', at: 0, vol: 0.7}]},
   // ATO 5: FECHAMENTO
   {id: 'montage', dur: 7, el: (d) => <S.Montage dur={d} />, sfx: [0, 1.1, 2.2, 3.3, 4.4, 5.5].map((at) => ({f: 'mechanical-shutter-light.wav', at, vol: 0.6}))},
   {id: 'final', dur: 6, el: (d) => <S.Final dur={d} />, sfx: [{f: 'airhorn.wav', at: 0, vol: 0.6}, {f: 'choir.wav', at: 0.1, vol: 0.8}, {f: 'celebration-applause-big.wav', at: 1.2, vol: 0.7}]},
@@ -136,12 +137,16 @@ export const Main: React.FC = () => {
           {sc.el(s(sc.dur))}
         </Sequence>
       ))}
-      {tl.flatMap((sc) => (sc.sfx || []).map((x, i) => (
-        <Sequence key={`${sc.id}-sfx${i}`} from={s(sc.start + x.at)} durationInFrames={x.len ? s(x.len) : undefined} name={`sfx ${x.f}`} layout="none">
-          <Audio src={staticFile(`sfx/${x.f}`)} volume={x.vol ?? 1} />
-        </Sequence>
-      )))}
-      {beds().map(([f, a, b, v], i) => {
+      {tl.flatMap((sc) => (AUDIO[sc.id] ?? sc.sfx ?? []).map((x, i) => {
+        const len = x.len ? s(x.len) : undefined;
+        return (
+          <Sequence key={`${sc.id}-sfx${i}`} from={s(sc.start + x.at)} durationInFrames={len} name={`sfx ${x.f}`} layout="none">
+            <Audio src={staticFile(`sfx/${x.f}`)} startFrom={s(x.from ?? 0)}
+              volume={(fr) => (x.vol ?? 1) * (len ? interpolate(fr, [len - 8, len], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 1)} />
+          </Sequence>
+        );
+      }))}
+      {[].map(([f, a, b, v], i) => {
         const len = s(b - a);
         return (
           <Sequence key={`bed${i}`} from={s(a)} durationInFrames={len} name={`bed ${f}`} layout="none">

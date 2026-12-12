@@ -384,6 +384,7 @@ export const Davi: React.FC<{dur: number}> = ({dur}) => {
               <div style={{fontFamily: 'Montserrat', fontWeight: 700, fontSize: 30, color: '#fff', lineHeight: 1.3}}>Rodou o modelo<br />financeiro enquanto<br />dormia. <span style={{color: '#9cf'}}>Zzz</span></div>
             </div>
           </Fade>
+          <Fade delay={s(9.6)}><div style={{fontFamily: 'Montserrat', fontStyle: 'italic', fontWeight: 700, fontSize: 36, color: GOLD, marginTop: 30}}>"Posso não ser, mas na minha cabeça, eu sou o melhor."</div></Fade>
         </div>
       )}
       <Grain opacity={0.08} />
