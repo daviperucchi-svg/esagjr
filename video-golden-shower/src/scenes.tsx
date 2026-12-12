@@ -268,7 +268,7 @@ export const Caio: React.FC<{dur: number}> = ({dur}) => {
       <PhotoStack folder="media/caio/" per={s(1.6)} label="caio_01.jpg ... caio_06.jpg" flash style={{left: 1000, top: 110, width: 780, height: 860, border: '6px solid #7fd4ff', boxShadow: '0 0 60px rgba(127,212,255,.5)'}} />
       <svg width={1920} height={1080} style={{position: 'absolute'}}>{strikes.map((st, i) => bolt(300 + i * 500, `b${i}`, st))}</svg>
       <div style={{position: 'absolute', left: 120, top: 150, width: 820, transform: shake(f, 0, 12, 20)}}>
-        <NameTag name="CAIO RAIO" sub="GERENTE · CATEGORIA PESO RELÂMPAGO" color="#7fd4ff" />
+        <NameTag name="CAIO RAIO" sub="DIRETOR DO PROJETO · PESO RELÂMPAGO" color="#7fd4ff" />
         <StatBar label="Velocidade de resposta no WhatsApp" value={100} max="300.000 km/s" delay={s(1.4)} color="#7fd4ff" />
         <StatBar label="Voltagem por reunião" value={100} max="220V" delay={s(2.0)} color="#7fd4ff" />
         <Fade delay={s(3.4)}><div style={{fontFamily: 'Montserrat', fontWeight: 600, fontSize: 40, color: '#fff', marginTop: 46, lineHeight: 1.3}}>
@@ -280,6 +280,18 @@ export const Caio: React.FC<{dur: number}> = ({dur}) => {
   );
 };
 
+export const CaioSensual: React.FC<{dur: number}> = ({dur}) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      <VideoSlot prefix="media/caio/caio_sensual" label="caio_sensual.mp4" />
+      <div style={{position: 'absolute', left: 70, top: 380, width: 520, fontFamily: 'Anton', fontSize: 92, color: '#fff', lineHeight: 1, textShadow: '0 0 30px #7fd4ff', transform: shake(f, 0, 10, 16)}}>MODO<br /><span style={{color: '#7fd4ff'}}>220V</span><br />ATIVADO</div>
+      <div style={{position: 'absolute', right: 70, top: 420, width: 480, textAlign: 'right', fontFamily: 'Montserrat', fontWeight: 800, fontSize: 30, color: '#ffe600', letterSpacing: 3, opacity: Math.floor(f / 10) % 2 ? 1 : 0.35}}>ATENÇÃO<br /><span style={{color: '#fff', fontWeight: 600}}>conteúdo de alta voltagem</span></div>
+      <div style={{position: 'absolute', inset: 0, background: '#000', opacity: interpolate(f, [dur - 3, dur], [0, 1], {extrapolateLeft: 'clamp'})}} />
+    </AbsoluteFill>
+  );
+};
+
 export const Chico: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
   const items = [
@@ -287,13 +299,14 @@ export const Chico: React.FC<{dur: number}> = ({dur}) => {
     {n: '2', t: 'Orelha', c: '#ffb347'},
     {n: '3', t: 'O projeto (talvez)', c: '#888'},
   ];
+  const orelha = findMedia('media/chico/orelha');
   return (
     <AbsoluteFill style={{background: 'radial-gradient(circle at 30% 40%, #3b0f22, #0d0408 70%)'}}>
       {new Array(18).fill(0).map((_, i) => {
         const x = random(`hx${i}`) * 1920; const sp = 2 + random(`hs${i}`) * 3; const y = 1150 - ((f * sp + random(`hy${i}`) * 1300) % 1300);
         return <div key={i} style={{position: 'absolute', left: x, top: y, fontSize: 40 + random(`hz${i}`) * 50, color: '#ff5c8a', opacity: 0.35}}>♥</div>;
       })}
-      <PhotoStack folder="media/chico/" per={s(2)} label="chico_01.jpg ... chico_06.jpg" style={{left: 120, top: 110, width: 720, height: 860, border: '6px solid #ff5c8a', boxShadow: '0 0 60px rgba(255,92,138,.4)'}} />
+      <PhotoStack folder="media/chico/" exclude={['orelha']} per={s(2)} label="chico_01.jpg ... chico_06.jpg" style={{left: 120, top: 110, width: 720, height: 860, border: '6px solid #ff5c8a', boxShadow: '0 0 60px rgba(255,92,138,.4)'}} />
       <div style={{position: 'absolute', left: 940, top: 120, width: 880}}>
         <NameTag name="CHICO" sub="GERENTE DE PROJETO · ESPECIALISTA EM GESTÃO DE PESSOAS" color="#ff5c8a" />
         <Fade delay={s(1.4)}><div style={{fontFamily: 'Montserrat', fontSize: 36, color: '#fff', marginTop: 24, fontWeight: 500}}>Uma pessoa em especial: <b style={{color: '#ff5c8a'}}>a Lara.</b></div></Fade>
@@ -303,6 +316,7 @@ export const Chico: React.FC<{dur: number}> = ({dur}) => {
             <div style={{display: 'flex', alignItems: 'center', gap: 22, marginTop: 14}}>
               <div style={{fontFamily: 'Anton', fontSize: 70, color: it.c, width: 60}}>{it.n}</div>
               <div style={{fontFamily: 'Montserrat', fontWeight: 800, fontSize: 52, color: i === 2 ? '#777' : '#fff', textDecoration: i === 2 ? 'line-through' : 'none'}}>{it.t}</div>
+              {i === 1 && orelha ? <Img src={staticFile(orelha.path)} style={{width: 96, height: 96, borderRadius: 48, objectFit: 'cover', objectPosition: '30% 70%', border: '4px solid #ffb347'}} /> : null}
             </div>
           </Pop>
         ))}
@@ -319,6 +333,8 @@ export const Davi: React.FC<{dur: number}> = ({dur}) => {
   const {fps} = useVideoConfig();
   const term = s(4.6);
   const sleeping = findMedia('media/davi/davi_dormindo');
+  const pc = findMedia('media/davi/davi_computador');
+  const cr7 = findMedia('media/davi/davi_cr7');
   if (f < term) {
     const code = '> sudo ./GOAT.exe --modo=SIUUU\n> carregando consultor.dll ......... OK\n> compilando plano_financeiro.py .... OK\n> injetando 7 bolas de ouro ......... OK\n> ACESSO CONCEDIDO';
     const pct = interpolate(f, [s(0.4), term - 6], [0, 100], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
@@ -329,6 +345,10 @@ export const Davi: React.FC<{dur: number}> = ({dur}) => {
             {random(`c${i}${Math.floor(f / 6)}`).toString(2).slice(2, 16)}
           </div>
         ))}
+        {pc ? <div style={{position: 'absolute', right: 110, top: 110, width: 420, height: 540, border: '3px solid #33ff66', overflow: 'hidden', boxShadow: '0 0 30px rgba(51,255,102,.35)'}}>
+          <Img src={staticFile(pc.path)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'saturate(0.6) hue-rotate(60deg) contrast(1.1)'}} />
+          <div style={{position: 'absolute', left: 10, top: 6, fontFamily: 'VT323', fontSize: 30, color: '#33ff66'}}>● CAM_01 · ALVO: DAVI</div>
+        </div> : null}
         <Typewriter text={code} cps={46} style={{fontFamily: 'VT323', fontSize: 64, color: '#33ff66', lineHeight: 1.25, textShadow: '0 0 12px #0f4'}} />
         <div style={{position: 'absolute', left: 110, right: 110, bottom: 110, height: 40, border: '3px solid #33ff66'}}>
           <div style={{height: '100%', width: `${pct}%`, background: '#33ff66'}} />
@@ -342,9 +362,10 @@ export const Davi: React.FC<{dur: number}> = ({dur}) => {
   const siuu = k < s(2.4);
   return (
     <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 50%, #5a0a14, #0c0204 70%)'}}>
-      <PhotoStack folder="media/davi/" exclude={['dormindo']} per={s(1.5)} label="davi_01.jpg ... davi_04.jpg" style={{left: 1060, top: 110, width: 720, height: 860, border: `6px solid ${GOLD}`}} />
+      <PhotoStack folder="media/davi/" exclude={['dormindo']} offset={1} per={s(1.5)} label="davi_01.jpg ... davi_04.jpg" style={{left: 1060, top: 110, width: 720, height: 860, border: `6px solid ${GOLD}`}} />
       {siuu ? (
-        <AbsoluteFill style={{...center}}>
+        <AbsoluteFill style={{...center, background: '#000'}}>
+          {cr7 ? <Img src={staticFile(cr7.path)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 20%', transform: `scale(${1.25 - 0.15 * p})`, filter: 'brightness(0.8)'}} /> : null}
           <div style={{fontFamily: 'Anton', fontSize: 330, color: '#fff', transform: `scale(${0.4 + 0.6 * p}) ${shake(f, term, 14, 30)}`, textShadow: '0 0 50px #ff2e3c'}}>SIUUU</div>
         </AbsoluteFill>
       ) : (
@@ -375,11 +396,27 @@ export const JoaoQuestion: React.FC<{dur: number}> = ({dur}) => (
   ]} />
 );
 
-export const FullVideo: React.FC<{prefix: string; label: string; tag?: string; dur: number; startFrom?: number}> = ({prefix, label, tag, dur, startFrom}) => {
+type Cap = {from: number; to: number; text: string; hl?: boolean};
+export const FullVideo: React.FC<{prefix: string; label: string; tag?: string; dur: number; startFrom?: number; caps?: Cap[]; pop?: {at: number; text: string}; zoom?: {x: number; y: number; scale: number; in: [number, number]; out: [number, number]}}> = ({prefix, label, tag, dur, startFrom, caps = [], pop, zoom}) => {
   const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const cap = caps.find((c) => f >= s(c.from) && f < s(c.to));
+  const pz = pop ? spring({frame: f - s(pop.at), fps, config: {damping: 9, stiffness: 160}}) : 0;
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <VideoSlot prefix={prefix} label={label} startFrom={startFrom} />
+      <AbsoluteFill style={zoom ? (() => {
+        const zp = interpolate(f, [s(zoom.in[0]), s(zoom.in[1]), s(zoom.out[0]), s(zoom.out[1])], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic)});
+        const sc = 1 + (zoom.scale - 1) * zp;
+        return {transformOrigin: '0 0', transform: `translate(${zp * 960 - zoom.x * sc + zoom.x * (1 - zp) * 1}px, ${zp * 540 - zoom.y * sc + zoom.y * (1 - zp) * 1}px) scale(${sc})`};
+      })() : {}}>
+        <VideoSlot prefix={prefix} label={label} startFrom={startFrom} />
+      </AbsoluteFill>
+      {cap ? <div style={{position: 'absolute', left: 0, right: 0, bottom: 90, textAlign: 'center'}}>
+        <span style={{fontFamily: 'Montserrat', fontWeight: 800, fontSize: cap.hl ? 64 : 52, color: cap.hl ? '#ffe600' : '#fff', background: 'rgba(0,0,0,.72)', padding: '10px 26px', borderRadius: 10, boxDecorationBreak: 'clone', lineHeight: 1.5}}>{cap.text}</span>
+      </div> : null}
+      {pop && f >= s(pop.at) ? <AbsoluteFill style={{...center, justifyContent: 'flex-start', paddingTop: 40}}>
+        <div style={{fontFamily: 'Anton', fontSize: 170, color: '#ffe600', WebkitTextStroke: '8px #000', transform: `rotate(-6deg) scale(${pz}) ${shake(f, s(pop.at), 10, 20)}`, textShadow: '0 10px 0 #000'}}>{pop.text}</div>
+      </AbsoluteFill> : null}
       {tag ? <div style={{position: 'absolute', left: 60, top: 60, background: GOLD, color: INK, fontFamily: 'Montserrat', fontWeight: 800, fontSize: 24, letterSpacing: 4, padding: '6px 14px'}}>{tag}</div> : null}
       <div style={{position: 'absolute', inset: 0, background: '#000', opacity: interpolate(f, [dur - 3, dur], [0, 1], {extrapolateLeft: 'clamp'})}} />
     </AbsoluteFill>
@@ -431,7 +468,7 @@ export const LulaLaugh: React.FC<{dur: number}> = ({dur}) => {
     <AbsoluteFill style={{background: '#000', ...center}}>
       {imgs.length ? (
         <div style={{position: 'absolute', inset: 0, overflow: 'hidden'}}>
-          <Img src={staticFile(imgs[i % imgs.length].path)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${sc}) rotate(${rot * k / per}deg)`}} />
+          <Img src={staticFile(imgs[i % imgs.length].path)} style={{width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '72% 30%', transform: `scale(${sc}) rotate(${rot * k / per}deg)`}} />
         </div>
       ) : <div style={{position: 'absolute', inset: 80}}><Placeholder label="joao/lula/lula_01.jpg ... lula_04.jpg" hint="fotos do Lula rindo" /></div>}
       {['KKKKKKK', 'KKKKKKKKKK', 'KAKAKAKAKA', 'KKKKKKKKKKKKK'].map((t, j) => (
@@ -447,9 +484,10 @@ export const LulaLaugh: React.FC<{dur: number}> = ({dur}) => {
 
 export const Montage: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
-  const imgs = [...imagesIn('media/projeto/'), ...imagesIn('media/equipe/')];
+  const proj = imagesIn('media/projeto/');
+  const extra = [findMedia('media/chico/chico_02'), findMedia('media/caio/caio_02')].filter(Boolean);
+  const tiles = [...(proj.length ? proj : [null, null, null]), ...imagesIn('media/equipe/'), ...extra];
   const per = s(1.1);
-  const tiles = imgs.length ? imgs : new Array(6).fill(null);
   return (
     <AbsoluteFill style={{background: INK}}>
       {tiles.map((im, i) => {

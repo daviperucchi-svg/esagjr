@@ -17,8 +17,8 @@ export const TRIM: Record<string, {start: number; cap: number}> = {
   'media/feedbacks/feedback_01': {start: 0, cap: 9},
   'media/feedbacks/feedback_02': {start: 0, cap: 9},
   'media/feedbacks/feedback_03': {start: 0, cap: 9},
-  'media/joao/joao_sino': {start: 0, cap: 12},
-  'media/joao/joao_sabatina_lula': {start: 0, cap: 14},
+  'media/joao/joao_sino': {start: 0, cap: 12.5},
+  'media/joao/joao_sabatina_lula': {start: 0, cap: 16},
 };
 const tv = (p: string, reserved: number) => vdur(p, reserved, TRIM[p].cap, TRIM[p].start);
 
@@ -78,16 +78,25 @@ export const SCENES: Scene[] = [
   // ATO 4: EQUIPE
   {id: 'team', dur: 3.5, el: () => <S.TeamIntro />, sfx: [{f: 'boxing_bell.wav', at: 0, vol: 0.8}, {f: 'impact-deep-hard.wav', at: 0.4, vol: 0.9}]},
   {id: 'caio', dur: 9.5, el: (d) => <S.Caio dur={d} />, sfx: [0, 3.2, 6.4].flatMap((at) => [{f: 'cinematic-thunder-big.wav', at, vol: 0.8}, {f: 'zap.wav', at, vol: 0.5}])},
+  {id: 'caio2', dur: vdur('media/caio/caio_sensual', 5, 6), el: (d) => <S.CaioSensual dur={d} />, sfx: [{f: 'zap.wav', at: 0, vol: 0.6}, {f: 'choir.wav', at: 0.2, vol: 0.35}]},
   {id: 'chico', dur: 11, el: (d) => <S.Chico dur={d} />, sfx: [{f: 'whoosh-medium-hard.wav', at: 0, vol: 0.6}, {f: 'pop-large-in.wav', at: 3.6, vol: 0.7}, {f: 'pop-large-in.wav', at: 4.5, vol: 0.7}, {f: 'notification-failure-pluck.wav', at: 5.4, vol: 0.8}]},
   {id: 'davi', dur: 12.5, el: (d) => <S.Davi dur={d} />, sfx: [{f: 'digital-hacker.wav', at: 0, vol: 0.6}, {f: 'keyboard-typing-quick-long.wav', at: 0.1, vol: 0.6, len: 4}, {f: 'digital-decrypt.wav', at: 3.6, vol: 0.6}, {f: 'boom.wav', at: 4.6, vol: 1}, {f: 'celebration-applause-big.wav', at: 4.7, vol: 0.8}, {f: 'pop-small-bubble.wav', at: 8.8, vol: 0.6}]},
   {id: 'jq', dur: 5.5, el: (d) => <S.JoaoQuestion dur={d} />, sfx: [{f: 'heartbeat.wav', at: 0, vol: 0.8, len: 2.4}, {f: 'drumroll_crash.wav', at: 2.0, vol: 0.9, len: 3.5}]},
-  {id: 'sino', dur: tv('media/joao/joao_sino', 8), el: (d) => <S.FullVideo dur={d} prefix="media/joao/joao_sino" label="joao/joao_sino.mp4" tag="ARQUIVO HISTÓRICO" startFrom={TRIM['media/joao/joao_sino'].start} />},
+  {id: 'sino', dur: tv('media/joao/joao_sino', 8), el: (d) => <S.FullVideo dur={d} prefix="media/joao/joao_sino" label="joao/joao_sino.mp4" tag="ARQUIVO HISTÓRICO" startFrom={TRIM['media/joao/joao_sino'].start} />, sfx: [{f: 'airhorn.wav', at: 2.8, vol: 0.45}]},
   {id: 'joao', dur: 8, el: (d) => <S.Joao dur={d} />, sfx: [{f: 'choir.wav', at: 0, vol: 0.8}, {f: 'impact-heavy-firm.wav', at: 2.2, vol: 0.7}, {f: 'impact-heavy-firm.wav', at: 4.0, vol: 0.7}, {f: 'cinematic-slam-big.wav', at: 5.8, vol: 0.8}]},
   {id: 'lulaq', dur: 4, el: (d) => <S.SuspenseText dur={d} lines={[
     {t: 'Mas o momento mais histórico da sabatina', size: 58, weight: 500, delay: 4},
     {t: 'ainda estava por vir...', size: 58, weight: 800, delay: 30, color: GOLDc()},
   ]} />, sfx: [{f: 'riser-4s-soft.wav', at: 0, vol: 0.6}]},
-  {id: 'lulav', dur: tv('media/joao/joao_sabatina_lula', 10), el: (d) => <S.FullVideo dur={d} prefix="media/joao/joao_sabatina_lula" label="joao/joao_sabatina_lula.mp4" tag="SABATINA · AO VIVO" startFrom={TRIM['media/joao/joao_sabatina_lula'].start} />},
+  {id: 'lulav', dur: tv('media/joao/joao_sabatina_lula', 10), el: (d) => <S.FullVideo dur={d} prefix="media/joao/joao_sabatina_lula" label="joao/joao_sabatina_lula.mp4" tag="SABATINA · AO VIVO" startFrom={TRIM['media/joao/joao_sabatina_lula'].start}
+    caps={[
+      {from: 0.4, to: 3.4, text: 'Aí, na parte política...'},
+      {from: 3.4, to: 6.4, text: 'eu vejo muito, tendo em vista o cenário atual,'},
+      {from: 6.4, to: 9.4, text: 'com o atual presidente Luiz...'},
+      {from: 9.4, to: 10.8, text: 'Inácio Lula da Silva'},
+      {from: 10.8, to: 12.5, text: 'assumindo ANO QUE VEM', hl: true},
+      {from: 12.5, to: 15.6, text: 'e aumentando os impostos, as taxas.'},
+    ]} pop={{at: 11.2, text: 'ANO QUE VEM???'}} zoom={{x: 1440, y: 425, scale: 2.6, in: [7.5, 9.0], out: [14.6, 15.6]}} />, sfx: [{f: 'record_scratch.wav', at: 11.1, vol: 0.8}, {f: 'boom.wav', at: 11.2, vol: 0.9}]},
   {id: 'lula', dur: 5.5, el: (d) => <S.LulaLaugh dur={d} />, sfx: [{f: 'laugh-1.mp3', at: 0, vol: 1}, {f: 'boom.wav', at: 0, vol: 0.7}]},
   // ATO 5: FECHAMENTO
   {id: 'montage', dur: 7, el: (d) => <S.Montage dur={d} />, sfx: [0, 1.1, 2.2, 3.3, 4.4, 5.5].map((at) => ({f: 'mechanical-shutter-light.wav', at, vol: 0.6}))},
@@ -109,7 +118,8 @@ const beds = () => {
   const b: [string, number, number, number][] = [
     ['drone_suspense.wav', 0, at('big') + 1, 0.55],
     ['bed_comedy.wav', at('enquanto'), end('podium'), 0.5],
-    ['bed_trap.wav', at('team'), end('davi'), 0.5],
+    ['bed_trap.wav', at('team'), end('caio'), 0.5],
+    ['bed_trap.wav', at('chico'), end('davi'), 0.5],
     ['bed_epic.wav', at('joao'), end('joao'), 0.45],
     ['bed_epic.wav', at('montage'), end('final') + 1, 0.4],
   ];

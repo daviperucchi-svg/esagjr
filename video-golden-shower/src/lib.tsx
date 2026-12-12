@@ -65,7 +65,9 @@ export const VideoSlot: React.FC<{prefix: string; label: string; startFrom?: num
           <OffthreadVideo src={src} startFrom={s(startFrom)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </AbsoluteFill>
       ) : null}
-      <OffthreadVideo src={src} startFrom={s(startFrom)} volume={volume} style={{width: '100%', height: '100%', objectFit: fit}} />
+      <AbsoluteFill>
+        <OffthreadVideo src={src} startFrom={s(startFrom)} volume={volume} style={{width: '100%', height: '100%', objectFit: fit}} />
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
