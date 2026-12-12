@@ -101,6 +101,7 @@ export const SCENES: Scene[] = [
   {id: 'lula', dur: 7.5, el: (d) => <S.LulaLaugh dur={d} />, sfx: [{f: 'laugh-1.mp3', at: 0, vol: 1}, {f: 'boom.wav', at: 0, vol: 0.7}]},
   // ATO 5: FECHAMENTO
   {id: 'montage', dur: 7, el: (d) => <S.Montage dur={d} />, sfx: [0, 1.1, 2.2, 3.3, 4.4, 5.5].map((at) => ({f: 'mechanical-shutter-light.wav', at, vol: 0.6}))},
+  {id: 'gta', dur: 5, el: (d) => <S.MissionPassed dur={d} />},
   {id: 'final', dur: 6, el: (d) => <S.Final dur={d} />, sfx: [{f: 'airhorn.wav', at: 0, vol: 0.6}, {f: 'choir.wav', at: 0.1, vol: 0.8}, {f: 'celebration-applause-big.wav', at: 1.2, vol: 0.7}]},
   {id: 'credits', dur: 5, el: (d) => <S.Credits dur={d} />},
 ];

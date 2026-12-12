@@ -515,6 +515,23 @@ export const Montage: React.FC<{dur: number}> = ({dur}) => {
   );
 };
 
+export const MissionPassed: React.FC<{dur: number}> = ({dur}) => {
+  const f = useCurrentFrame();
+  const eq = findMedia('media/equipe/equipe_01');
+  const o = interpolate(f, [0, 6], [0, 1], {extrapolateRight: 'clamp'});
+  const resp = interpolate(f, [s(1.6), s(1.8)], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const st = [[-4,-4],[4,-4],[-4,4],[4,4],[0,-5],[0,5],[-5,0],[5,0],[6,8]].map(([x, y]) => `${x}px ${y}px 0 #000`).join(',');
+  const gta: React.CSSProperties = {fontFamily: 'Anton', fontStyle: 'italic', letterSpacing: 2, textShadow: st};
+  return (
+    <AbsoluteFill style={{background: '#000', ...center}}>
+      {eq ? <Img src={staticFile(eq.path)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'sepia(0.35) saturate(1.3) brightness(0.45) contrast(1.1)', transform: `scale(${1.05 + f / dur * 0.05})`}} /> : null}
+      <div style={{opacity: o, ...gta, fontSize: 190, color: '#E8A33D', transform: `scale(${1 + 0.02 * Math.sin(f / 5)})`}}>MISSION PASSED!</div>
+      <div style={{opacity: resp, ...gta, fontSize: 110, color: '#fff', marginTop: 10}}>RESPECT +</div>
+      <div style={{opacity: interpolate(f, [s(2.4), s(2.8)], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}), ...gta, fontSize: 56, color: '#9fd3ff', marginTop: 30}}>Projeto trainee concluído: GOLDEN SHOWER</div>
+    </AbsoluteFill>
+  );
+};
+
 export const Final: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
   return (
