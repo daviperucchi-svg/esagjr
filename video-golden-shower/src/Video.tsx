@@ -1,0 +1,144 @@
+import React from 'react';
+import {AbsoluteFill, Audio, Sequence, interpolate, staticFile} from 'remotion';
+import {fontCss, findMedia, s} from './lib';
+import * as S from './scenes';
+
+type Sfx = {f: string; at: number; vol?: number; from?: number; len?: number};
+type Scene = {id: string; dur: number; el: (dur: number) => React.ReactNode; sfx?: Sfx[]};
+
+/** duração de um slot de vídeo: real (limitada) se existir, senão a reservada */
+const vdur = (prefix: string, reserved: number, cap: number, startFrom = 0) => {
+  const e = findMedia(prefix);
+  return e && e.kind === 'video' && e.duration ? Math.min(cap, e.duration - startFrom) : reserved;
+};
+
+// Ajustes finos depois de ver as mídias: ponto de início (s) e limite de cada vídeo
+export const TRIM: Record<string, {start: number; cap: number}> = {
+  'media/feedbacks/feedback_01': {start: 0, cap: 9},
+  'media/feedbacks/feedback_02': {start: 0, cap: 9},
+  'media/feedbacks/feedback_03': {start: 0, cap: 9},
+  'media/joao/joao_sino': {start: 0, cap: 12},
+  'media/joao/joao_sabatina_lula': {start: 0, cap: 14},
+};
+const tv = (p: string, reserved: number) => vdur(p, reserved, TRIM[p].cap, TRIM[p].start);
+
+const fb = (n: number): Scene => {
+  const p = `media/feedbacks/feedback_0${n}`;
+  return {id: `fb${n}`, dur: tv(p, 8), el: (d) => <S.Feedback prefix={p} n={n} label={`feedbacks/feedback_0${n}.mp4`} startFrom={TRIM[p].start} dur={d} />};
+};
+
+export const SCENES: Scene[] = [
+  // ATO 1: SUSPENSE
+  {id: 'open', dur: 5, el: (d) => <S.SuspenseText dur={d} lines={[
+    {t: 'ESAG JR. CONSULTORIA', size: 34, weight: 700, delay: 6, color: '#888'},
+    {t: 'Programa Trainee 26.2', size: 72, weight: 300, delay: 30},
+  ]} />, sfx: [{f: 'boom.wav', at: 0.1, vol: 0.6}]},
+  {id: 'oito', dur: 4.5, el: (d) => <S.SuspenseText dur={d} lines={[
+    {t: '6 grupos.', size: 80, weight: 300, delay: 4},
+    {t: '8 semanas.', size: 80, weight: 300, delay: 40},
+  ]} />},
+  {id: 'sonho', dur: 6, el: (d) => <S.SuspenseText dur={d} lines={[
+    {t: 'Uma cliente com um sonho:', size: 56, weight: 400, delay: 4, color: '#aaa'},
+    {t: 'shampoo premium em sachê biodegradável.', size: 72, weight: 700, delay: 40},
+  ]} />},
+  {id: 'flash', dur: 5.6, el: () => <S.FlashWords per={24} words={['MATRIZ CSD', 'PESTALD', 'TAM SAM SOM', 'CURVA DE VALOR', 'PESQUISA', 'PLANO FINANCEIRO', 'E MUITO CAFÉ']} />,
+    sfx: [0, 0.8, 1.6, 2.4, 3.2, 4.0, 4.8].map((at, i) => ({f: i === 6 ? 'impact-heavy-hard.wav' : 'digital-glitch-clear.wav', at, vol: 0.55}))},
+  {id: 'pergunta', dur: 5, el: (d) => <S.SuspenseText dur={d} lines={[
+    {t: 'Mas ficou a pergunta que ninguém teve coragem de fazer...', size: 54, weight: 400, delay: 6, italic: true},
+  ]} />, sfx: [{f: 'riser_long.wav', at: 0, vol: 0.7, len: 5}]},
+  {id: 'big', dur: 4, el: (d) => <S.BigQuestion dur={d} />, sfx: [{f: 'dramatic_sting.wav', at: 0, vol: 0.9}]},
+  fb(1),
+  {id: 'sorte', dur: 2.6, el: (d) => <S.SuspenseText dur={d} lines={[{t: 'Será que foi sorte?', size: 90, weight: 800, delay: 2}]} />, sfx: [{f: 'heartbeat.wav', at: 0, vol: 0.8, len: 2.6}]},
+  fb(2),
+  {id: 'ouseraque', dur: 2.6, el: (d) => <S.SuspenseText dur={d} lines={[{t: 'Ou será que...', size: 90, weight: 800, delay: 2}]} />, sfx: [{f: 'heartbeat.wav', at: 0, vol: 0.9, len: 2.6}]},
+  fb(3),
+  {id: 'silencio', dur: 1, el: () => <AbsoluteFill style={{background: '#000'}} />},
+  // ATO 2: VIRADA
+  {id: 'poise', dur: 2.8, el: () => <S.PoisE />, sfx: [{f: 'record_scratch.wav', at: 0, vol: 0.9}, {f: 'boom.wav', at: 0.6, vol: 0.9}]},
+  {id: 'title', dur: 6.5, el: (d) => <S.GoldenTitle dur={d} />, sfx: [{f: 'airhorn.wav', at: 0, vol: 0.4}, {f: 'choir.wav', at: 0.15, vol: 0.8}, {f: 'celebration-confetti.wav', at: 0.1, vol: 0.7}, {f: 'shimmer-long-sparkle.wav', at: 1.4, vol: 0.6}]},
+  // ATO 3: OUTROS GRUPOS
+  {id: 'enquanto', dur: 2.8, el: () => <S.Enquanto />, sfx: [{f: 'whoosh-fast-hard.wav', at: 0, vol: 0.7}]},
+  {id: 'g1', dur: 6, el: (d) => <S.Ocorrencia dur={d} n={1} group="Caixa Preta" stamp="ACIDENTE CONFIRMADO"
+    lines={['Igual à de avião:', 'só abrem depois que tudo deu errado.']} />,
+    sfx: [{f: 'swipe-fast-firm.wav', at: 0, vol: 0.6}, {f: 'impact-heavy-hard.wav', at: 4.1, vol: 0.8}, {f: 'fahh.mp3', at: 4.2, vol: 0.8}]},
+  {id: 'g2', dur: 6, el: (d) => <S.Ocorrencia dur={d} n={2} group="Remando Histórias" stamp="NAUFRAGOU" stampColor="#1d5fbf"
+    lines={['Remaram, remaram, remaram...', 'e morreram na praia.', 'O Titanic também tinha um plano.']} />,
+    sfx: [{f: 'swipe-fast-firm.wav', at: 0, vol: 0.6}, {f: 'props-splash.wav', at: 4.0, vol: 0.8}, {f: 'sad_trombone.wav', at: 4.2, vol: 0.75}]},
+  {id: 'g3', dur: 6, el: (d) => <S.Ocorrencia dur={d} n={3} group="I Am" stamp="IDENTIDADE DESCONHECIDA" stampColor="#6b2fbf"
+    lines={['I am atrasado.', 'I am sem entregável.', 'I am... ninguém sabe.']} />,
+    sfx: [{f: 'swipe-fast-firm.wav', at: 0, vol: 0.6}, {f: 'impact-medium-hard.wav', at: 4.1, vol: 0.7}, {f: 'bruh.mp3', at: 4.25, vol: 0.9}]},
+  {id: 'g4', dur: 6, el: (d) => <S.Ocorrencia dur={d} n={4} group="Pintura com Dedinho" stamp="NÍVEL MATERNAL II" stampColor="#d4600f"
+    lines={['Projeto aprovado pela tia do maternal.', 'Nota: carinha feliz.']} />,
+    sfx: [{f: 'swipe-fast-firm.wav', at: 0, vol: 0.6}, {f: 'impact-medium-hard.wav', at: 4.1, vol: 0.7}, {f: 'notification-failure-wobble.wav', at: 4.2, vol: 0.9}]},
+  {id: 'g5', dur: 6.5, el: (d) => <S.Ocorrencia dur={d} n={5} group="À Espera de um Espeto" stamp="AGUARDANDO..." stampColor="#555"
+    lines={['Ainda esperando o espeto, o cliente e o resultado.', 'Previsão de entrega: churrasco de 2027.']} extra={<S.LoadingDots />} />,
+    sfx: [{f: 'swipe-fast-firm.wav', at: 0, vol: 0.6}, {f: 'time-clock.wav', at: 0.8, vol: 0.5}, {f: 'crickets.wav', at: 3.5, vol: 0.8}, {f: 'impact-medium-hard.wav', at: 4.6, vol: 0.7}]},
+  {id: 'g6', dur: 6.5, el: (d) => <S.GoldenOcorrencia dur={d} />, sfx: [{f: 'choir.wav', at: 0, vol: 0.9}, {f: 'shimmer-long-bright.wav', at: 0.2, vol: 0.6}, {f: 'airhorn.wav', at: 2.4, vol: 0.45}]},
+  {id: 'podium', dur: 6.5, el: () => <S.Podium />, sfx: [{f: 'celebration-fireworks.wav', at: 0.4, vol: 0.7}, {f: 'crickets.wav', at: 2.4, vol: 0.9}, {f: 'notification-failure-thud.wav', at: 3.7, vol: 0.8}]},
+  // ATO 4: EQUIPE
+  {id: 'team', dur: 3.5, el: () => <S.TeamIntro />, sfx: [{f: 'boxing_bell.wav', at: 0, vol: 0.8}, {f: 'impact-deep-hard.wav', at: 0.4, vol: 0.9}]},
+  {id: 'caio', dur: 9.5, el: (d) => <S.Caio dur={d} />, sfx: [0, 3.2, 6.4].flatMap((at) => [{f: 'cinematic-thunder-big.wav', at, vol: 0.8}, {f: 'zap.wav', at, vol: 0.5}])},
+  {id: 'chico', dur: 11, el: (d) => <S.Chico dur={d} />, sfx: [{f: 'whoosh-medium-hard.wav', at: 0, vol: 0.6}, {f: 'pop-large-in.wav', at: 3.6, vol: 0.7}, {f: 'pop-large-in.wav', at: 4.5, vol: 0.7}, {f: 'notification-failure-pluck.wav', at: 5.4, vol: 0.8}]},
+  {id: 'davi', dur: 12.5, el: (d) => <S.Davi dur={d} />, sfx: [{f: 'digital-hacker.wav', at: 0, vol: 0.6}, {f: 'keyboard-typing-quick-long.wav', at: 0.1, vol: 0.6, len: 4}, {f: 'digital-decrypt.wav', at: 3.6, vol: 0.6}, {f: 'boom.wav', at: 4.6, vol: 1}, {f: 'celebration-applause-big.wav', at: 4.7, vol: 0.8}, {f: 'pop-small-bubble.wav', at: 8.8, vol: 0.6}]},
+  {id: 'jq', dur: 5.5, el: (d) => <S.JoaoQuestion dur={d} />, sfx: [{f: 'heartbeat.wav', at: 0, vol: 0.8, len: 2.4}, {f: 'drumroll_crash.wav', at: 2.0, vol: 0.9, len: 3.5}]},
+  {id: 'sino', dur: tv('media/joao/joao_sino', 8), el: (d) => <S.FullVideo dur={d} prefix="media/joao/joao_sino" label="joao/joao_sino.mp4" tag="ARQUIVO HISTÓRICO" startFrom={TRIM['media/joao/joao_sino'].start} />},
+  {id: 'joao', dur: 8, el: (d) => <S.Joao dur={d} />, sfx: [{f: 'choir.wav', at: 0, vol: 0.8}, {f: 'impact-heavy-firm.wav', at: 2.2, vol: 0.7}, {f: 'impact-heavy-firm.wav', at: 4.0, vol: 0.7}, {f: 'cinematic-slam-big.wav', at: 5.8, vol: 0.8}]},
+  {id: 'lulaq', dur: 4, el: (d) => <S.SuspenseText dur={d} lines={[
+    {t: 'Mas o momento mais histórico da sabatina', size: 58, weight: 500, delay: 4},
+    {t: 'ainda estava por vir...', size: 58, weight: 800, delay: 30, color: GOLDc()},
+  ]} />, sfx: [{f: 'riser-4s-soft.wav', at: 0, vol: 0.6}]},
+  {id: 'lulav', dur: tv('media/joao/joao_sabatina_lula', 10), el: (d) => <S.FullVideo dur={d} prefix="media/joao/joao_sabatina_lula" label="joao/joao_sabatina_lula.mp4" tag="SABATINA · AO VIVO" startFrom={TRIM['media/joao/joao_sabatina_lula'].start} />},
+  {id: 'lula', dur: 5.5, el: (d) => <S.LulaLaugh dur={d} />, sfx: [{f: 'laugh-1.mp3', at: 0, vol: 1}, {f: 'boom.wav', at: 0, vol: 0.7}]},
+  // ATO 5: FECHAMENTO
+  {id: 'montage', dur: 7, el: (d) => <S.Montage dur={d} />, sfx: [0, 1.1, 2.2, 3.3, 4.4, 5.5].map((at) => ({f: 'mechanical-shutter-light.wav', at, vol: 0.6}))},
+  {id: 'final', dur: 6, el: (d) => <S.Final dur={d} />, sfx: [{f: 'airhorn.wav', at: 0, vol: 0.6}, {f: 'choir.wav', at: 0.1, vol: 0.8}, {f: 'celebration-applause-big.wav', at: 1.2, vol: 0.7}]},
+  {id: 'credits', dur: 5, el: (d) => <S.Credits dur={d} />},
+];
+function GOLDc() { return '#F2C14E'; }
+
+export const timeline = () => {
+  let t = 0;
+  return SCENES.map((sc) => { const r = {...sc, start: t}; t += sc.dur; return r; });
+};
+export const totalSeconds = () => SCENES.reduce((a, b) => a + b.dur, 0);
+const at = (id: string) => timeline().find((x) => x.id === id)!.start;
+const end = (id: string) => { const x = timeline().find((y) => y.id === id)!; return x.start + x.dur; };
+
+/** trilhas: [arquivo, início, fim, volume, fade] */
+const beds = () => {
+  const b: [string, number, number, number][] = [
+    ['drone_suspense.wav', 0, at('big') + 1, 0.55],
+    ['bed_comedy.wav', at('enquanto'), end('podium'), 0.5],
+    ['bed_trap.wav', at('team'), end('davi'), 0.5],
+    ['bed_epic.wav', at('joao'), end('joao'), 0.45],
+    ['bed_epic.wav', at('montage'), end('final') + 1, 0.4],
+  ];
+  return b;
+};
+
+export const Main: React.FC = () => {
+  const tl = timeline();
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      <style>{fontCss}</style>
+      {tl.map((sc) => (
+        <Sequence key={sc.id} from={s(sc.start)} durationInFrames={s(sc.dur)} name={sc.id}>
+          {sc.el(s(sc.dur))}
+        </Sequence>
+      ))}
+      {tl.flatMap((sc) => (sc.sfx || []).map((x, i) => (
+        <Sequence key={`${sc.id}-sfx${i}`} from={s(sc.start + x.at)} durationInFrames={x.len ? s(x.len) : undefined} name={`sfx ${x.f}`} layout="none">
+          <Audio src={staticFile(`sfx/${x.f}`)} volume={x.vol ?? 1} />
+        </Sequence>
+      )))}
+      {beds().map(([f, a, b, v], i) => {
+        const len = s(b - a);
+        return (
+          <Sequence key={`bed${i}`} from={s(a)} durationInFrames={len} name={`bed ${f}`} layout="none">
+            <Audio src={staticFile(`sfx/${f}`)} loop volume={(fr) => v * interpolate(fr, [0, 12, len - 18, len], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />
+          </Sequence>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
