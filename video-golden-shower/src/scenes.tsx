@@ -590,7 +590,7 @@ const ENTREGAVEIS: [string, string][] = [
 export const Montage: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
   const list = ENTREGAVEIS.map(([k, label]) => ({im: findMedia(`media/projeto/${k}`), label})).filter((x) => x.im);
-  const per = Math.floor((dur - s(1.6)) / Math.max(1, list.length));
+  const per = Math.floor((dur - s(3.1)) / Math.max(1, list.length));
   const cur = Math.min(list.length - 1, Math.floor(f / per));
   const count = Math.min(list.length, Math.floor(f / per) + 1);
   return (
@@ -610,14 +610,15 @@ export const Montage: React.FC<{dur: number}> = ({dur}) => {
           </div>
         );
       })}
-      {list[cur] ? <div key={cur} style={{position: 'absolute', left: 90, bottom: 70, background: GOLD, color: INK, fontFamily: 'Montserrat', fontWeight: 800, fontSize: 40, padding: '10px 22px',
+      {list[cur] && f <= list.length * per ? <div key={cur} style={{position: 'absolute', left: 90, bottom: 70, background: GOLD, color: INK, fontFamily: 'Montserrat', fontWeight: 800, fontSize: 40, padding: '10px 22px',
         transform: `translateX(${interpolate(f - cur * per, [0, 6], [-40, 0], {extrapolateRight: 'clamp'})}px)`}}>{list[cur].label}</div> : null}
-      <div style={{position: 'absolute', right: 90, top: 60, textAlign: 'right'}}>
+      <div style={{position: 'absolute', right: 90, top: 60, textAlign: 'right', opacity: f > list.length * per ? 0 : 1}}>
         <div style={{fontFamily: 'Anton', fontSize: 120, color: GOLD, lineHeight: 1, textShadow: '0 6px 30px rgba(0,0,0,.8)'}}>{count}</div>
         <div style={{fontFamily: 'Montserrat', fontWeight: 800, fontSize: 26, color: '#fff', letterSpacing: 3}}>ENTREGÁVEIS</div>
       </div>
-      {f > list.length * per ? <AbsoluteFill style={{...center, background: 'rgba(0,0,0,.55)'}}>
-        <Pop><div style={{fontFamily: 'Anton', fontSize: 150, color: '#fff', textShadow: '0 8px 30px #000'}}>{list.length} ENTREGÁVEIS. <span style={{color: GOLD}}>8 SEMANAS.</span></div></Pop>
+      {f > list.length * per ? <AbsoluteFill style={{...center, background: 'rgba(0,0,0,.6)'}}>
+        <Pop><div style={{fontFamily: 'Anton', fontSize: 150, color: '#fff', textShadow: '0 8px 30px #000', lineHeight: 1.05}}>INÚMEROS ENTREGÁVEIS</div></Pop>
+        <Pop delay={24}><div style={{fontFamily: 'Anton', fontSize: 120, color: GOLD, textShadow: '0 8px 30px #000', lineHeight: 1.1, marginTop: 10, transform: `rotate(-2deg) ${shake(f, list.length * per + 24, 10, 18)}`}}>E DEU UM BANHO NA CONCORRÊNCIA.</div></Pop>
       </AbsoluteFill> : null}
     </AbsoluteFill>
   );

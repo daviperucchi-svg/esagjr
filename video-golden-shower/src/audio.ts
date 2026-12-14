@@ -40,7 +40,7 @@ export const AUDIO: Record<string, Sfx[]> = {
   lulaq: [{f: m('cinematic-suspense-riser'), at: 0, vol: 0.5, from: 5, len: 4}],
   lulav: [{f: m('vine-boom'), at: 11.15, vol: 1}, {f: m('risada-plateia-sitcom'), at: 12.0, vol: 0.7}],
   lula: [{f: m('faz-o-l-musica'), at: 0, vol: 0.55, len: 7.5}, {f: m('risada-plateia-sitcom'), at: 0, vol: 0.8}, {f: m('lula-picanha-e-cerveja'), at: 2.8, vol: 1, from: 0.4, len: 4.4}],
-  montage: ([{f: m('intro-uefa-champions-league2'), at: 0, vol: 0.7, len: 11.5}, {f: 'cinematic-slam-big.wav', at: 9.6, vol: 0.9}] as Sfx[]).concat(Array.from({length: 16}, (_, i) => ({f: 'mechanical-shutter-light.wav', at: i * 0.6, vol: 0.35}))),
+  montage: ([{f: m('intro-uefa-champions-league2'), at: 0, vol: 0.7, len: 13}, {f: 'cinematic-slam-big.wav', at: 9.6, vol: 0.9}, {f: 'props-splash.wav', at: 10.4, vol: 1}, {f: m('dj-airhorn-sound-effect'), at: 10.45, vol: 0.4, len: 2.2}] as Sfx[]).concat(Array.from({length: 16}, (_, i) => ({f: 'mechanical-shutter-light.wav', at: i * 0.6, vol: 0.35}))),
   gta: [{f: m('gta-san-andreas-mission-complete-sound-hq'), at: 0, vol: 1}],
   final: [{f: m('dj-airhorn-sound-effect'), at: 0.4, vol: 0.4, len: 2.4}, {f: 'celebration-applause-big.wav', at: 0.8, vol: 0.6}, {f: m('senna-theme'), at: 2.5, from: 1.0, vol: 0.5, len: 3.5}],
   credits: [{f: m('ah-lula-meu-presidente'), at: 0, vol: 0.6, len: 5}],
