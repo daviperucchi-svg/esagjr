@@ -3,6 +3,7 @@ import {AbsoluteFill, Audio, Sequence, interpolate, staticFile} from 'remotion';
 import {fontCss, findMedia, s} from './lib';
 import * as S from './scenes';
 import {AUDIO} from './audio';
+import FBA from './fbaudio.json';
 
 type Sfx = {f: string; at: number; vol?: number; from?: number; len?: number};
 type Scene = {id: string; dur: number; el: (dur: number) => React.ReactNode; sfx?: Sfx[]};
@@ -38,10 +39,35 @@ const FB_CAPS: Record<number, S.FbCap[]> = {
     {from: 8.4, to: 11.8, text: 'MIL VEZES MELHOR DO QUE A GENTE ESPERAVA.', hl: true},
   ],
 };
-const fb = (n: number): Scene => {
+const fb = (n: number, shown: number): Scene => {
   const p = `media/feedbacks/feedback_0${n}`;
-  return {id: `fb${n}`, dur: tv(p, 8), el: (d) => <S.Feedback prefix={p} n={n} label={`feedbacks/feedback_0${n}.mp4`} startFrom={TRIM[p].start} dur={d}
-    caps={FB_CAPS[n]} who={FB_CAPS[n] ? 'Bruna Ferraz, fundadora da WEEK' : undefined} when={FB_CAPS[n] ? 'Reunião final do projeto' : undefined} />};
+  return {id: `fb${n}`, dur: tv(p, 8), el: (d) => <S.Feedback prefix={p} n={shown} label={`feedbacks/feedback_0${n}.mp4`} startFrom={TRIM[p].start} dur={d}
+    caps={FB_CAPS[n]} who={FB_CAPS[n] ? 'Bruna Ferraz, fundadora da WEEK' : undefined} when={FB_CAPS[n] ? 'Reunião final do projeto · 27/11' : undefined} />};
+};
+
+// Depoimentos só em áudio (gravações do Fathom do Davi, sem vídeo)
+const AFB: Record<number, {when: string; context: string; caps: S.FbCap[]}> = {
+  1: {when: '19/10', context: 'Sobre a análise de concorrentes', caps: [
+    {from: 0, to: 2.6, text: 'Eu li tudo agora na hora do almoço.'},
+    {from: 2.6, to: 4.6, text: 'Achei muito bom, muito completo.'},
+    {from: 4.6, to: 6.4, text: 'Adorei também o visual que vocês fizeram.'},
+    {from: 6.4, to: 8.2, text: 'FICOU MUITO PROFISSIONAL.', hl: true},
+  ]},
+  2: {when: '19/10', context: 'Fim da apresentação da análise de mercado', caps: [
+    {from: 0, to: 4.6, text: 'Nossa, cada dia que passa vocês surpreendem a gente.'},
+    {from: 4.6, to: 8.8, text: 'A gente tá muito feliz mesmo com o serviço de vocês.'},
+    {from: 8.8, to: 11.5, text: 'TÁ SUPERANDO TODAS AS EXPECTATIVAS.', hl: true},
+  ]},
+  3: {when: '23/10', context: 'Apresentação da pesquisa de mercado', caps: [
+    {from: 0, to: 3.9, text: 'Falando por mim e com certeza pela gente também:'},
+    {from: 3.9, to: 5.9, text: 'a gente tá muito feliz.'},
+    {from: 5.9, to: 8.6, text: 'SUPEROU MUITO AS NOSSAS EXPECTATIVAS.', hl: true},
+    {from: 8.6, to: 12.7, text: 'Cada reunião é uma expectativa alcançadíssima. Até superando.'},
+  ]},
+};
+const afb = (n: number): Scene => {
+  const a = (FBA as Record<string, {dur: number; env: number[]}>)[String(n)];
+  return {id: `afb${n}`, dur: a.dur + 0.3, el: (d) => <S.AudioFeedback src={`media/feedbacks/audio_0${n}.wav`} env={a.env} n={n} when={AFB[n].when} context={AFB[n].context} caps={AFB[n].caps} dur={d} />};
 };
 
 export const SCENES: Scene[] = [
@@ -64,11 +90,14 @@ export const SCENES: Scene[] = [
     {t: 'Mas ficou a pergunta que ninguém teve coragem de fazer...', size: 54, weight: 400, delay: 6, italic: true},
   ]} />, sfx: [{f: 'riser_long.wav', at: 0, vol: 0.7, len: 5}]},
   {id: 'big', dur: 4, el: (d) => <S.BigQuestion dur={d} />, sfx: [{f: 'dramatic_sting.wav', at: 0, vol: 0.9}]},
-  fb(1),
+  afb(1),
   {id: 'sorte', dur: 2.6, el: (d) => <S.SuspenseText dur={d} lines={[{t: 'Será que foi sorte?', size: 90, weight: 800, delay: 2}]} />, sfx: [{f: 'heartbeat.wav', at: 0, vol: 0.8, len: 2.6}]},
-  fb(2),
+  afb(2),
   {id: 'ouseraque', dur: 2.6, el: (d) => <S.SuspenseText dur={d} lines={[{t: 'Ou será que...', size: 90, weight: 800, delay: 2}]} />, sfx: [{f: 'heartbeat.wav', at: 0, vol: 0.9, len: 2.6}]},
-  fb(3),
+  afb(3),
+  {id: 'nofinal', dur: 3, el: (d) => <S.SuspenseText dur={d} lines={[{t: 'E na reunião final...', size: 90, weight: 800, delay: 2}]} />},
+  fb(1, 4),
+  fb(2, 5),
   {id: 'silencio', dur: 1, el: () => <AbsoluteFill style={{background: '#000'}} />},
   // ATO 2: VIRADA
   {id: 'poise', dur: 2.8, el: () => <S.PoisE />, sfx: [{f: 'record_scratch.wav', at: 0, vol: 0.9}, {f: 'boom.wav', at: 0.6, vol: 0.9}]},
@@ -116,7 +145,7 @@ export const SCENES: Scene[] = [
     ]} pop={{at: 11.2, text: 'ANO QUE VEM???'}} zoom={{x: 1440, y: 425, scale: 2.6, in: [7.5, 9.0], out: [14.6, 15.6]}} />, sfx: [{f: 'record_scratch.wav', at: 11.1, vol: 0.8}, {f: 'boom.wav', at: 11.2, vol: 0.9}]},
   {id: 'lula', dur: 7.5, el: (d) => <S.LulaLaugh dur={d} />, sfx: [{f: 'laugh-1.mp3', at: 0, vol: 1}, {f: 'boom.wav', at: 0, vol: 0.7}]},
   // ATO 5: FECHAMENTO
-  {id: 'montage', dur: 7, el: (d) => <S.Montage dur={d} />, sfx: [0, 1.1, 2.2, 3.3, 4.4, 5.5].map((at) => ({f: 'mechanical-shutter-light.wav', at, vol: 0.6}))},
+  {id: 'montage', dur: 11.5, el: (d) => <S.Montage dur={d} />, sfx: [0, 1.1, 2.2, 3.3, 4.4, 5.5].map((at) => ({f: 'mechanical-shutter-light.wav', at, vol: 0.6}))},
   {id: 'gta', dur: 5, el: (d) => <S.MissionPassed dur={d} />},
   {id: 'final', dur: 6, el: (d) => <S.Final dur={d} />, sfx: [{f: 'airhorn.wav', at: 0, vol: 0.6}, {f: 'choir.wav', at: 0.1, vol: 0.8}, {f: 'celebration-applause-big.wav', at: 1.2, vol: 0.7}]},
   {id: 'credits', dur: 5, el: (d) => <S.Credits dur={d} />},

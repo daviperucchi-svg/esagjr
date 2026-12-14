@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, OffthreadVideo, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
+import {AbsoluteFill, Audio, Img, OffthreadVideo, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 import {
   Fade, GOLD, GOLD_GRAD, GoldRain, GoldText, Grain, INK, Photo, Placeholder, Pop, Typewriter, VideoSlot, Vignette,
   findMedia, imagesIn, s, shake,
@@ -117,6 +117,49 @@ export const Feedback: React.FC<{prefix: string; n: number; label: string; start
       </div>
       <div style={{position: 'absolute', right: 70, top: 120, ...W, fontWeight: 700, fontSize: 24, color: '#ff4040', opacity: Math.floor(f / 15) % 2 ? 1 : 0.2}}>● REC</div>
       <Grain opacity={0.06} />
+      <div style={{position: 'absolute', inset: 0, opacity: fade, background: '#000'}} />
+    </AbsoluteFill>
+  );
+};
+
+
+/** Depoimento só em áudio (gravações do Fathom sem vídeo): onda animada + legenda */
+export const AudioFeedback: React.FC<{src: string; env: number[]; n: number; when: string; context?: string; caps: FbCap[]; dur: number}> = ({src, env, n, when, context, caps, dur}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const cap = caps.find((c) => f >= s(c.from) && f < s(c.to));
+  const capIn = cap ? spring({frame: f - s(cap.from), fps, config: {damping: 14, stiffness: 180}}) : 0;
+  const lvl = env[Math.min(env.length - 1, f)] ?? 0;
+  const bars = 56;
+  const fade = interpolate(f, [dur - 4, dur], [0, 1], {extrapolateLeft: 'clamp'});
+  const inn = interpolate(f, [0, 10], [0, 1], {extrapolateRight: 'clamp'});
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #1c1608 0%, #050505 70%)'}}>
+      <Audio src={staticFile(src)} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 110, textAlign: 'center', opacity: inn}}>
+        <div style={{display: 'inline-block', background: GOLD, color: INK, ...W, fontWeight: 800, fontSize: 24, padding: '6px 14px', letterSpacing: 4}}>FEEDBACK DAS CLIENTES · {String(n).padStart(2, '0')}</div>
+        <div style={{...W, fontWeight: 700, fontSize: 40, marginTop: 16}}>Áudio da reunião · {when}</div>
+        {context ? <div style={{...W, fontWeight: 500, fontSize: 26, marginTop: 6, color: '#aaa'}}>{context}</div> : null}
+      </div>
+      <div style={{position: 'absolute', left: 260, right: 260, top: 330, height: 220, display: 'flex', alignItems: 'center', justifyContent: 'space-between', opacity: inn}}>
+        {Array.from({length: bars}).map((_, i) => {
+          const k = env[Math.max(0, Math.min(env.length - 1, f - Math.abs(i - bars / 2)))] ?? 0;
+          const wob = 0.55 + 0.45 * Math.sin(i * 1.7 + f * 0.35);
+          const h = 8 + 200 * k * wob;
+          return <div key={i} style={{width: 14, height: h, borderRadius: 7, background: GOLD_GRAD, boxShadow: `0 0 ${10 + 30 * lvl}px rgba(242,193,78,.45)`}} />;
+        })}
+      </div>
+      <div style={{position: 'absolute', left: 260, top: 590, display: 'flex', alignItems: 'center', gap: 14, opacity: inn}}>
+        <div style={{width: 18, height: 18, borderRadius: 9, background: '#ff4040', opacity: Math.floor(f / 15) % 2 ? 1 : 0.25}} />
+        <div style={{...W, fontWeight: 700, fontSize: 22, letterSpacing: 3, color: '#ccc'}}>GRAVAÇÃO DO FATHOM · SÓ ÁUDIO</div>
+      </div>
+      {cap ? <div style={{position: 'absolute', left: 160, right: 160, top: 680, textAlign: 'center', opacity: capIn, transform: `translateY(${(1 - capIn) * 24}px)`}}>
+        <div style={{fontFamily: cap.hl ? 'Anton' : 'Montserrat', fontWeight: cap.hl ? 400 : 700, fontSize: cap.hl ? 104 : 60, lineHeight: 1.15,
+          color: cap.hl ? GOLD : '#fff', textShadow: '0 4px 24px rgba(0,0,0,.9)'}}>
+          {cap.hl ? cap.text : <>&ldquo;{cap.text}&rdquo;</>}
+        </div>
+      </div> : null}
+      <Vignette strength={0.7} /><Grain opacity={0.08} />
       <div style={{position: 'absolute', inset: 0, opacity: fade, background: '#000'}} />
     </AbsoluteFill>
   );
@@ -525,30 +568,57 @@ export const LulaLaugh: React.FC<{dur: number}> = ({dur}) => {
 
 /* ------------------------------------------------------------------ ATO 5: FECHAMENTO */
 
+const ENTREGAVEIS: [string, string][] = [
+  ['entregavel_01', 'Análise de Mercado'],
+  ['entregavel_04', 'Tendências do setor'],
+  ['entregavel_05', 'PESTALD'],
+  ['entregavel_06', 'TAM SAM SOM'],
+  ['entregavel_03', 'Estudo de mercado interativo'],
+  ['entregavel_07', 'Funil de mercado'],
+  ['entregavel_02', 'Matriz CSD interativa'],
+  ['entregavel_14', 'Matriz CSD: síntese'],
+  ['entregavel_08', 'Curva de valor'],
+  ['entregavel_09', 'Curva de valor: notas'],
+  ['entregavel_10', 'Matriz ERAC'],
+  ['entregavel_11', 'Matriz de Stakeholders'],
+  ['entregavel_12', 'Stakeholders interativo'],
+  ['entregavel_13', 'SWOT'],
+  ['entregavel_16', 'Jornada do cliente (BPMN)'],
+  ['entregavel_15', 'Plano Operacional'],
+];
+
 export const Montage: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
-  const proj = imagesIn('media/projeto/');
-  const extra = [findMedia('media/chico/chico_02'), findMedia('media/caio/caio_02')].filter(Boolean);
-  const tiles = [...(proj.length ? proj : [null, null, null]), ...imagesIn('media/equipe/'), ...extra];
-  const per = s(1.1);
+  const list = ENTREGAVEIS.map(([k, label]) => ({im: findMedia(`media/projeto/${k}`), label})).filter((x) => x.im);
+  const per = Math.floor((dur - s(1.6)) / Math.max(1, list.length));
+  const cur = Math.min(list.length - 1, Math.floor(f / per));
+  const count = Math.min(list.length, Math.floor(f / per) + 1);
   return (
-    <AbsoluteFill style={{background: INK}}>
-      {tiles.map((im, i) => {
-        const at = i * per; if (f < at) return null;
-        const k = f - at; const r = (random(`r${i}`) - 0.5) * 14;
-        const x = 160 + random(`x${i}`) * 900; const y = 90 + random(`y${i}`) * 380;
-        const sp = interpolate(k, [0, 8], [1.6, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.back(2))});
+    <AbsoluteFill style={{background: `radial-gradient(circle at 50% 45%, #10224a, ${INK} 75%)`}}>
+      <GoldRain count={40} seed="m" opacity={0.35} />
+      {list.map((x, i) => {
+        const at = i * per; if (f < at || i < cur - 3) return null;
+        const k = f - at; const r = (random(`r${i}`) - 0.5) * 10;
+        const x0 = 330 + (random(`x${i}`) - 0.5) * 260; const y0 = 120 + (random(`y${i}`) - 0.5) * 70;
+        const sp = interpolate(k, [0, 7], [1.5, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.back(1.6))});
+        const op = interpolate(k, [0, 4], [0, 1], {extrapolateRight: 'clamp'});
+        const dim = i < cur ? 0.55 : 1;
         return (
-          <div key={i} style={{position: 'absolute', left: x, top: y, width: 760, height: 500, background: '#fff', padding: 14, boxShadow: '0 20px 50px rgba(0,0,0,.6)', transform: `rotate(${r}deg) scale(${sp})`}}>
-            <div style={{position: 'relative', width: '100%', height: '100%'}}>
-              {im ? <Img src={staticFile(im.path)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /> : <Placeholder label={`projeto/print_0${i + 1}.png`} />}
-            </div>
+          <div key={i} style={{position: 'absolute', left: x0, top: y0, width: 1260, height: 788, background: '#fff', padding: 10, borderRadius: 10, opacity: op,
+            boxShadow: '0 30px 70px rgba(0,0,0,.7)', transform: `rotate(${r}deg) scale(${sp})`, filter: `brightness(${dim})`}}>
+            <Img src={staticFile(x.im!.path)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', borderRadius: 6}} />
           </div>
         );
       })}
-      <div style={{position: 'absolute', bottom: 60, left: 0, right: 0, textAlign: 'center', fontFamily: 'Montserrat', fontWeight: 800, fontSize: 32, letterSpacing: 2, color: '#fff', textShadow: '0 4px 20px #000'}}>
-        CSD · PESTALD · TAM SAM SOM · CURVA DE VALOR · PESQUISA · OPERACIONAL · FINANCEIRO
+      {list[cur] ? <div key={cur} style={{position: 'absolute', left: 90, bottom: 70, background: GOLD, color: INK, fontFamily: 'Montserrat', fontWeight: 800, fontSize: 40, padding: '10px 22px',
+        transform: `translateX(${interpolate(f - cur * per, [0, 6], [-40, 0], {extrapolateRight: 'clamp'})}px)`}}>{list[cur].label}</div> : null}
+      <div style={{position: 'absolute', right: 90, top: 60, textAlign: 'right'}}>
+        <div style={{fontFamily: 'Anton', fontSize: 120, color: GOLD, lineHeight: 1, textShadow: '0 6px 30px rgba(0,0,0,.8)'}}>{count}</div>
+        <div style={{fontFamily: 'Montserrat', fontWeight: 800, fontSize: 26, color: '#fff', letterSpacing: 3}}>ENTREGÁVEIS</div>
       </div>
+      {f > list.length * per ? <AbsoluteFill style={{...center, background: 'rgba(0,0,0,.55)'}}>
+        <Pop><div style={{fontFamily: 'Anton', fontSize: 150, color: '#fff', textShadow: '0 8px 30px #000'}}>{list.length} ENTREGÁVEIS. <span style={{color: GOLD}}>8 SEMANAS.</span></div></Pop>
+      </AbsoluteFill> : null}
     </AbsoluteFill>
   );
 };
