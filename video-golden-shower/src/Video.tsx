@@ -15,17 +15,33 @@ const vdur = (prefix: string, reserved: number, cap: number, startFrom = 0) => {
 
 // Ajustes finos depois de ver as mídias: ponto de início (s) e limite de cada vídeo
 export const TRIM: Record<string, {start: number; cap: number}> = {
-  'media/feedbacks/feedback_01': {start: 0, cap: 9},
-  'media/feedbacks/feedback_02': {start: 0, cap: 9},
+  'media/feedbacks/feedback_01': {start: 0, cap: 12},
+  'media/feedbacks/feedback_02': {start: 0, cap: 12},
   'media/feedbacks/feedback_03': {start: 0, cap: 9},
   'media/joao/joao_sino': {start: 0, cap: 9},
   'media/joao/joao_sabatina_lula': {start: 0, cap: 16},
 };
 const tv = (p: string, reserved: number) => vdur(p, reserved, TRIM[p].cap, TRIM[p].start);
 
+// Legendas dos depoimentos (Reunião Final, 27/11, gravação do Fathom)
+const FB_CAPS: Record<number, S.FbCap[]> = {
+  1: [
+    {from: 0, to: 1.9, text: 'Eu queria primeiro agradecer a vocês.'},
+    {from: 1.9, to: 5.4, text: 'Nossa, foi um trabalho incrível.'},
+    {from: 5.4, to: 9.4, text: 'SUPEROU 100% DAS MINHAS EXPECTATIVAS.', hl: true},
+    {from: 9.4, to: 11.3, text: 'De verdade mesmo. Estou muito feliz.'},
+  ],
+  2: [
+    {from: 0, to: 2.6, text: 'O apoio de vocês, nossa, foi essencial.'},
+    {from: 2.6, to: 5.9, text: 'Senão a gente ia demorar muito mais.'},
+    {from: 5.9, to: 8.4, text: 'O que vocês conseguiram entregar pra gente foi...'},
+    {from: 8.4, to: 11.8, text: 'MIL VEZES MELHOR DO QUE A GENTE ESPERAVA.', hl: true},
+  ],
+};
 const fb = (n: number): Scene => {
   const p = `media/feedbacks/feedback_0${n}`;
-  return {id: `fb${n}`, dur: tv(p, 8), el: (d) => <S.Feedback prefix={p} n={n} label={`feedbacks/feedback_0${n}.mp4`} startFrom={TRIM[p].start} dur={d} />};
+  return {id: `fb${n}`, dur: tv(p, 8), el: (d) => <S.Feedback prefix={p} n={n} label={`feedbacks/feedback_0${n}.mp4`} startFrom={TRIM[p].start} dur={d}
+    caps={FB_CAPS[n]} who={FB_CAPS[n] ? 'Bruna Ferraz, fundadora da WEEK' : undefined} when={FB_CAPS[n] ? 'Reunião final do projeto' : undefined} />};
 };
 
 export const SCENES: Scene[] = [

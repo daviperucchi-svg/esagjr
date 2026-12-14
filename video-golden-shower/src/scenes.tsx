@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
+import {AbsoluteFill, Img, OffthreadVideo, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 import {
   Fade, GOLD, GOLD_GRAD, GoldRain, GoldText, Grain, INK, Photo, Placeholder, Pop, Typewriter, VideoSlot, Vignette,
   findMedia, imagesIn, s, shake,
@@ -65,8 +65,46 @@ export const BigQuestion: React.FC<{dur: number}> = ({dur}) => {
   );
 };
 
-export const Feedback: React.FC<{prefix: string; n: number; label: string; startFrom?: number; dur: number}> = ({prefix, n, label, startFrom, dur}) => {
+export type FbCap = {from: number; to: number; text: string; hl?: boolean};
+
+export const Feedback: React.FC<{prefix: string; n: number; label: string; startFrom?: number; dur: number; caps?: FbCap[]; who?: string; when?: string}> = ({prefix, n, label, startFrom, dur, caps, who, when}) => {
   const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const e = findMedia(prefix);
+  const fade = interpolate(f, [dur - 3, dur], [0, 1], {extrapolateLeft: 'clamp'});
+  if (e && e.kind === 'video' && caps) {
+    const src = staticFile(e.path);
+    const cap = caps.find((c) => f >= s(c.from) && f < s(c.to));
+    const capIn = cap ? spring({frame: f - s(cap.from), fps, config: {damping: 14, stiffness: 180}}) : 0;
+    const cardIn = spring({frame: f, fps, config: {damping: 18, stiffness: 90}});
+    const zoom = interpolate(f, [0, dur], [1, 1.06]);
+    return (
+      <AbsoluteFill style={{background: '#000'}}>
+        <AbsoluteFill style={{filter: 'blur(50px) brightness(0.35) saturate(1.2)', transform: 'scale(1.3)'}}>
+          <OffthreadVideo src={src} startFrom={s(startFrom ?? 0)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </AbsoluteFill>
+        <div style={{position: 'absolute', left: 150, top: 95, width: 712, height: 800, borderRadius: 22, overflow: 'hidden',
+          border: `5px solid ${GOLD}`, boxShadow: '0 30px 90px rgba(0,0,0,.8), 0 0 60px rgba(242,193,78,.25)',
+          opacity: cardIn, transform: `translateY(${(1 - cardIn) * 60}px) scale(${0.94 + 0.06 * cardIn})`}}>
+          <OffthreadVideo src={src} startFrom={s(startFrom ?? 0)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${zoom})`}} />
+        </div>
+        <div style={{position: 'absolute', left: 960, top: 150, width: 860, opacity: interpolate(f, [6, 16], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}}>
+          <div style={{background: GOLD, color: INK, ...W, fontWeight: 800, fontSize: 24, padding: '6px 14px', letterSpacing: 4, display: 'inline-block'}}>FEEDBACK DA CLIENTE · {String(n).padStart(2, '0')}</div>
+          {who ? <div style={{...W, fontWeight: 800, fontSize: 46, marginTop: 18}}>{who}</div> : null}
+          {when ? <div style={{...W, fontWeight: 500, fontSize: 26, marginTop: 6, color: '#bbb'}}>{when}</div> : null}
+        </div>
+        {cap ? <div style={{position: 'absolute', left: 960, top: 420, width: 860, opacity: capIn, transform: `translateY(${(1 - capIn) * 24}px)`}}>
+          <div style={{fontFamily: cap.hl ? 'Anton' : 'Montserrat', fontWeight: cap.hl ? 400 : 700, fontSize: cap.hl ? 92 : 56, lineHeight: 1.15,
+            color: cap.hl ? GOLD : '#fff', textShadow: '0 4px 24px rgba(0,0,0,.9)', letterSpacing: cap.hl ? 1 : 0}}>
+            {cap.hl ? cap.text : <>&ldquo;{cap.text}&rdquo;</>}
+          </div>
+        </div> : null}
+        <div style={{position: 'absolute', right: 70, top: 60, ...W, fontWeight: 700, fontSize: 24, color: '#ff4040', opacity: Math.floor(f / 15) % 2 ? 1 : 0.2}}>● REC</div>
+        <Vignette strength={0.6} /><Grain opacity={0.06} />
+        <div style={{position: 'absolute', inset: 0, opacity: fade, background: '#000'}} />
+      </AbsoluteFill>
+    );
+  }
   const bar = interpolate(f, [0, 10], [0, 90], {extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{background: '#000'}}>
@@ -79,7 +117,7 @@ export const Feedback: React.FC<{prefix: string; n: number; label: string; start
       </div>
       <div style={{position: 'absolute', right: 70, top: 120, ...W, fontWeight: 700, fontSize: 24, color: '#ff4040', opacity: Math.floor(f / 15) % 2 ? 1 : 0.2}}>● REC</div>
       <Grain opacity={0.06} />
-      <div style={{position: 'absolute', inset: 0, opacity: interpolate(f, [dur - 3, dur], [0, 1], {extrapolateLeft: 'clamp'}), background: '#000'}} />
+      <div style={{position: 'absolute', inset: 0, opacity: fade, background: '#000'}} />
     </AbsoluteFill>
   );
 };
